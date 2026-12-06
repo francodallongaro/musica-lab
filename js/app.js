@@ -5,7 +5,7 @@ import { fretboard, marksForPcs, keyboard, bindTaps, gauge, esc } from './ui.js'
 import { tab, scaleTab, tabLabels, chordShapes, chordDiagram } from './guitar.js';
 import { GEN } from './exercises.js';
 import { TRACKS, LESSONS } from './curriculum.js';
-import { state, save, level, levelRange, rank, recordLesson, resetAll } from './store.js';
+import { state, save, level, levelRange, rank, recordLesson, resetAll, exportCode, importCode } from './store.js';
 
 {
   setNotation(state.settings.notation);
@@ -126,7 +126,7 @@ import { state, save, level, levelRange, rank, recordLesson, resetAll } from './
       <ol>
         <li><b>Guitarra:</b> conectá la placa de sonido USB al iPad (USB-C directo, o Lightning con el adaptador «Lightning a USB 3» con alimentación). Tocá «Activar mic» y permití el micrófono: Safari usa la placa como entrada.</li>
         <li><b>Teclado MIDI:</b> Safari en iPad todavía no soporta MIDI por web. Instalá gratis <a href="https://apps.apple.com/app/web-midi-browser/id953846217" target="_blank" rel="noopener">Web MIDI Browser</a> y abrí esta misma dirección dentro de esa app. Sin MIDI, la app igual reconoce el piano por micrófono.</li>
-        <li><b>Instalala como app:</b> en Safari, Compartir › «Agregar a pantalla de inicio». Funciona sin conexión.</li>
+        <li><b>Instalala como app:</b> en Safari, Compartir › «Agregar a pantalla de inicio». Funciona sin conexión. Para llevar tu progreso de una app a otra usá <a href="#progreso">Progreso › Pasar el progreso entre apps</a>.</li>
         <li>Si no detecta bien: subí la ganancia de la placa sin saturar, y ajustá la sensibilidad en <a href="#afinador">Afinador</a>.</li>
       </ol></details></section>`;
   }
@@ -164,6 +164,7 @@ import { state, save, level, levelRange, rank, recordLesson, resetAll } from './
         <div id="runner"><button class="btn primary big" id="startBtn">${L.exam ? 'Empezar examen' : 'Practicar'} · ${L.n} ejercicios</button></div>
       </section>`;
     bindTaps($('.theory', view));
+    $('.theory', view).addEventListener('click', (e) => { const b = e.target.closest('[data-play]'); if (b) { const [a, c] = b.dataset.play.split(',').map(Number); playMidi(a, { dur: 0.9 }); playMidi(c, { when: 0.7, dur: 0.9 }); playMidi([a, c], { when: 1.5, dur: 1.4 }); } });
     if (L.play) bindInputPanel(L);
     $('#startBtn').onclick = () => { audioCtx(); runLesson(L, $('#runner')); };
   }
@@ -496,12 +497,28 @@ import { state, save, level, levelRange, rank, recordLesson, resetAll } from './
         </div>
         <div class="card"><h3>Rutas</h3>${TRACKS.map((t) => { const p = trackProgress(t); return `<div class="trow" style="--tc:${t.color}"><span>${t.name}</span><div class="bar"><i style="width:${p.pct}%"></i></div><small>${p.done}/${p.total}</small></div>`; }).join('')}</div>
         <div class="card"><h3>Últimas prácticas</h3>${state.history.length ? `<ul class="hist">${state.history.slice(0, 12).map((h) => `<li><span>${esc(LESSONS[h.id]?.title || h.id)}</span><b>${h.score}%</b><small>${h.date}</small></li>`).join('')}</ul>` : '<p class="hint-txt">Todavía no practicaste. ¡Arrancá por una lección!</p>'}</div>
+        <div class="card sync" id="sync"><h3>Pasar el progreso entre apps</h3>
+          <p class="hint-txt">Safari, la app de la pantalla de inicio y Web MIDI Browser guardan el progreso por separado. Copiá el código en una y pegalo en la otra: se combinan (se queda con lo mejor de cada lección).</p>
+          <div class="row"><button class="btn primary" id="copyCode">1. Copiar mi código</button><span id="copyMsg" class="hint-txt"></span></div>
+          <textarea id="codeIn" rows="3" placeholder="2. En la otra app, pegá acá el código (empieza con ML1:)" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea>
+          <div class="row"><button class="btn" id="pasteCode">Pegar del portapapeles</button><button class="btn primary" id="importBtn">Importar y combinar</button><span id="impMsg" class="hint-txt"></span></div>
+        </div>
         <div class="card settings"><h3>Ajustes</h3>
           <label>Nombres de notas <select id="nota"><option value="us" ${state.settings.notation === 'us' ? 'selected' : ''}>Cifrado americano (C D E)</option><option value="latin" ${state.settings.notation === 'latin' ? 'selected' : ''}>Do Re Mi</option></select></label>
           <div class="row"><button class="btn danger" id="reset">Borrar progreso</button><span id="confirm"></span></div>
-          <p class="hint-txt">El progreso se guarda en este iPad (Safari). Si instalás la app en la pantalla de inicio, empieza un progreso nuevo.</p>
+          
         </div>
       </section>`;
+    $('#copyCode').onclick = async () => {
+      const code = exportCode();
+      try { await navigator.clipboard.writeText(code); $('#copyMsg').textContent = 'Copiado. Ahora abrí la otra app › Progreso › pegá el código.'; }
+      catch { $('#codeIn').value = code; $('#codeIn').select(); $('#copyMsg').textContent = 'No pude copiar solo: seleccioná el texto de abajo y copialo.'; }
+    };
+    $('#pasteCode').onclick = async () => { try { $('#codeIn').value = await navigator.clipboard.readText(); } catch { $('#impMsg').textContent = 'Mantené apretado el cuadro y elegí Pegar.'; } };
+    $('#importBtn').onclick = () => {
+      try { const n = importCode($('#codeIn').value); $('#impMsg').textContent = `Listo: combiné ${n} lecciones.`; setTimeout(progressView, 900); }
+      catch (e) { $('#impMsg').textContent = `Código inválido. ${e.message}`; }
+    };
     $('#nota').onchange = (e) => { state.settings.notation = e.target.value; setNotation(e.target.value); save(); };
     $('#reset').onclick = () => { $('#confirm').innerHTML = '¿Seguro? <button class="btn danger" id="reset2">Sí, borrar todo</button>'; $('#reset2').onclick = resetAll; };
   }

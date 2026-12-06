@@ -39,3 +39,28 @@ export function recordLesson(id, score, xpGain) {
 }
 
 export function resetAll() { localStorage.removeItem(KEY); location.reload(); }
+
+// ---------- Sincronización por código (copiar / pegar entre apps) ----------
+export function exportCode() {
+  const data = { v: 1, xp: state.xp, lessons: state.lessons, streak: state.streak, history: state.history };
+  return 'ML1:' + btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+}
+export function importCode(code) {
+  const raw = String(code || '').trim().replace(/\s+/g, '');
+  if (!raw.startsWith('ML1:')) throw new Error('El código tiene que empezar con ML1:');
+  const d = JSON.parse(decodeURIComponent(escape(atob(raw.slice(4)))));
+  state.xp = Math.max(state.xp, +d.xp || 0);
+  for (const [id, l] of Object.entries(d.lessons || {})) {
+    const a = state.lessons[id];
+    state.lessons[id] = a ? { best: Math.max(a.best, l.best || 0), stars: Math.max(a.stars || 0, l.stars || 0), plays: Math.max(a.plays || 0, l.plays || 0), last: (a.last || '') > (l.last || '') ? a.last : l.last } : l;
+  }
+  if (d.streak && (d.streak.last || '') > (state.streak.last || '')) state.streak = d.streak;
+  else if (d.streak && d.streak.last === state.streak.last) state.streak.count = Math.max(state.streak.count, d.streak.count);
+  const seen = new Set();
+  state.history = [...(d.history || []), ...state.history]
+    .filter((h) => { const k = `${h.id}|${h.date}|${h.score}`; if (seen.has(k)) return false; seen.add(k); return true; })
+    .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
+    .slice(0, 50);
+  save();
+  return Object.keys(d.lessons || {}).length;
+}

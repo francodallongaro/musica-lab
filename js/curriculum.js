@@ -10,6 +10,22 @@ const degLabel = (root) => (p) => ['R', '♭2', '2', '♭3', '3', '4', '♭5', '
 const fbScale = (r, t, frets = 15) => { const root = N(r); return fretboard(marksForPcs(scaleNotes(root, t).map(pc), pc(root), degLabel(root), { frets })); };
 const kbNotes = (notes, from = 48) => keyboard({ from, octaves: 2, tap: true, marks: Object.fromEntries(notes.map((n, i) => [from + pc(notes[0]) + ((pc(n) - pc(notes[0]) + 12) % 12) + (i && pc(n) === pc(notes[0]) ? 12 : 0), { kind: i ? 'tone' : 'root', label: name(n) }])) });
 
+const IV_ROWS = [
+  [0, 'Unísono', '1', 'E', 'la misma nota'],
+  [1, '2ª menor', '♭2', 'F', 'tensión, suspenso'],
+  [2, '2ª mayor', '2', 'F♯', 'paso de escala'],
+  [3, '3ª menor', '♭3', 'G', 'triste: acorde menor'],
+  [4, '3ª mayor', '3', 'G♯', 'alegre: acorde mayor'],
+  [5, '4ª justa', '4', 'A', 'estable, abierta'],
+  [6, 'Tritono (4ª aum / 5ª dism)', '♭5', 'A♯', 'la blue note, inestable'],
+  [7, '5ª justa', '5', 'B', 'el power chord'],
+  [8, '6ª menor', '♭6', 'C', 'melancólica, de cine'],
+  [9, '6ª mayor', '6', 'C♯', 'dulce, color dórico'],
+  [10, '7ª menor', '♭7', 'D', 'el 7 del blues (dominante)'],
+  [11, '7ª mayor', '7', 'D♯', 'suave, jazzera (maj7)'],
+  [12, 'Octava', '8', 'E', 'la misma nota, más aguda'],
+];
+
 export const TRACKS = [
   {
     id: 'teoria', name: 'Teoría', tag: 'Del grado 1 a armonía funcional', color: 'var(--c-theory)',
@@ -20,8 +36,27 @@ export const TRACKS = [
       { id: 't2', title: 'Leer tablatura', level: 'Grado 1', ex: [['tabRead']], n: 12,
         text: `<p>Cada línea es una cuerda: <b>arriba la 1ª (e aguda)</b>, abajo la 6ª (E grave). El número es el traste; 0 = al aire. Números en la misma columna suenan juntos.</p><p>Para saber la nota: nota al aire de la cuerda + cantidad de trastes (cada traste = medio tono).</p>`,
         demo: () => { const ev = scaleTab(N('G'), scaleNotes(N('G'), 'major').map(pc)); return tab(ev, { labels: tabLabels(ev), title: 'G mayor' }); } },
-      { id: 't3', title: 'Intervalos', level: 'Grado 2–3', ex: [['intervalName'], ['intervalBuild']], n: 10,
-        text: `<p>Un intervalo tiene <b>número</b> (cuántas letras abarca) y <b>calidad</b> (cuántos semitonos).</p><ul><li>2ª m = 1 · 2ª M = 2 · 3ª m = 3 · 3ª M = 4</li><li>4ª J = 5 · tritono = 6 · 5ª J = 7</li><li>6ª m = 8 · 6ª M = 9 · 7ª m = 10 · 7ª M = 11 · 8ª = 12</li></ul><p>En guitarra: la 5ª justa es la forma de power chord, la 3ª mayor está una cuerda abajo y un traste atrás.</p>` },
+      { id: 't3', title: 'Intervalos', level: 'Grado 2–3', ex: [['intervalFret'], ['intervalFret'], ['intervalName'], ['intervalBuild']], n: 12,
+        text: `<h3>¿Qué es un intervalo?</h3>
+<p>Es la <b>distancia entre dos notas</b>. En la guitarra se mide fácil: <b>1 semitono = 1 traste</b>. Cada distancia tiene un nombre y, sobre todo, <b>un sonido propio</b>. Tocá ▶ en cada fila para escucharla desde Mi.</p>
+<div class="iv-table">${IV_ROWS.map(([t, nm, short, note, feel]) => `<button class="iv-row" data-play="40,${40 + t}"><span class="iv-t">${t}</span><b>${nm}</b><span class="iv-s">${short}</span><span class="iv-n">${note}</span><small>${feel}</small><i>▶</i></button>`).join('')}</div>
+<p class="hint-txt">Trastes = semitonos desde el Mi al aire (6ª cuerda).</p>
+<h3>Número y calidad</h3>
+<p>El <b>número</b> se cuenta por letras, incluyendo la primera: de C a E hay 3 letras (C-D-E) → es una <b>3ª</b>. La <b>calidad</b> la da la cantidad de semitonos: 3 = menor, 4 = mayor. Por eso C→E♭ también es una 3ª (menor) aunque suene igual que C→D♯.</p>
+<h3>Los acordes son intervalos apilados</h3>
+<div class="chips">
+  <span>1 + 5<b>Power chord</b></span><span>1 + 3M + 5<b>Mayor</b></span><span>1 + 3m + 5<b>Menor</b></span><span>Mayor + 7m<b>Dominante (7)</b></span><span>Mayor + 7M<b>maj7</b></span><span>Menor + 7m<b>m7</b></span>
+</div>
+<h3>Atajos en el mástil</h3>
+<ul>
+  <li><b>Cuerda de abajo, mismo traste = 4ª justa</b> (5 semitonos). Excepción: de G a B la distancia es una 3ª mayor, así que desde la 3ª cuerda corré un traste más.</li>
+  <li><b>Cuerda de abajo, 2 trastes adelante = 5ª justa</b>: la forma del power chord.</li>
+  <li><b>Octava = 2 cuerdas abajo y 2 trastes adelante</b> (si cruzás la cuerda B, 3 trastes).</li>
+  <li><b>3ª mayor</b>: cuerda de abajo, un traste atrás. <b>3ª menor</b>: cuerda de abajo, dos trastes atrás.</li>
+</ul>
+<h3>Para el oído</h3>
+<p>2ª m: «Tiburón». 4ª J: «Aquí viene la novia». Tritono: «Los Simpson». 5ª J: «Star Wars». Octava: «Somewhere over the rainbow». En la lección 4 lo entrenás solo con el oído.</p>`,
+        demo: () => fretboard(IV_ROWS.map(([t, , short]) => ({ s: 6, f: t, label: short, kind: t === 0 ? 'root' : 'tone' })).concat([{ s: 5, f: 0, label: '4', kind: 'tone' }, { s: 5, f: 2, label: '5', kind: 'tone' }, { s: 4, f: 2, label: '8', kind: 'tone' }]), { frets: 12 }) },
       { id: 't4', title: 'Oído: intervalos', level: 'Entrenamiento auditivo', ex: [['intervalEar']], n: 12,
         text: `<p>Referencias con canciones: 2ª M «Cumpleaños feliz», 3ª M «Oh when the saints», 4ª J «Aquí viene la novia», tritono «The Simpsons», 5ª J «Star Wars», 6ª M «My way» (NBC), 7ª M «Take on me» (salto del estribillo), 8ª «Somewhere over the rainbow».</p><p>Tocá ▶ cuantas veces quieras antes de responder.</p>` },
       { id: 't5', title: 'Escala mayor y armaduras', level: 'Grado 2–3', ex: [['keySig'], ['scaleMissing', { types: ['major'] }]], n: 10,

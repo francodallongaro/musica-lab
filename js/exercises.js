@@ -201,6 +201,14 @@ export const GEN = {
     };
   },
 
+  intervalFret() {
+    const names = ['unísono', '2ª menor', '2ª mayor', '3ª menor', '3ª mayor', '4ª justa', 'tritono', '5ª justa', '6ª menor', '6ª mayor', '7ª menor', '7ª mayor', 'octava'];
+    const s = rand([6, 5, 4]);
+    const t = 1 + Math.floor(Math.random() * 12);
+    const open = midiAt(s, 0);
+    const answer = names[t];
+    return { kind: 'choice', prompt: `Desde la cuerda <b>${s}</b> al aire (${pcName(open % 12)}), ¿qué intervalo suena en el traste <b>${t}</b>?`, visual: tab([{ s, f: 0 }, { s, f: t }]), options: optsFrom(answer, names.slice(1)), answer, ear: [open, open + t], explain: `${t} trastes = ${t} semitonos = ${answer} (${pcName(open % 12)} → ${pcName((open + t) % 12)}).` };
+  },
   tabRead() {
     const s = 1 + Math.floor(Math.random() * 6), f = Math.floor(Math.random() * 13);
     const m = midiAt(s, f);
