@@ -6,6 +6,7 @@ import { fretboard, marksForPcs, keyboard } from './ui.js';
 import { tab, scaleTab, tabLabels, chordShapes, chordDiagram, midiAt } from './guitar.js';
 import { LICKS, PROGS } from './exercises.js';
 import { CONTENT } from './content/index.js';
+import { frame } from './content/extras.js';
 
 const degLabel = (root) => (p) => ['R', '♭2', '2', '♭3', '3', '4', '♭5', '5', '♭6', '6', '♭7', '7'][(p - pc(root) + 12) % 12];
 const fbScale = (r, t, frets = 15) => { const root = N(r); return fretboard(marksForPcs(scaleNotes(root, t).map(pc), pc(root), degLabel(root), { frets })); };
@@ -161,5 +162,5 @@ export const TRACKS = [
   },
 ];
 
-for (const t of TRACKS) for (const l of t.lessons) if (CONTENT[l.id]) { l.text = CONTENT[l.id](); l.demo = null; }
+for (const t of TRACKS) for (const l of t.lessons) { if (CONTENT[l.id]) { l.text = CONTENT[l.id](); l.demo = null; } l.text = frame(l.id, l.text); }
 export const LESSONS = Object.fromEntries(TRACKS.flatMap((t) => t.lessons.map((l) => [l.id, { ...l, track: t }])));

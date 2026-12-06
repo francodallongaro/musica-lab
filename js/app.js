@@ -5,7 +5,7 @@ import { fretboard, marksForPcs, keyboard, bindTaps, gauge, esc } from './ui.js'
 import { tab, scaleTab, tabLabels, chordShapes, chordDiagram } from './guitar.js';
 import { GEN } from './exercises.js';
 import { TRACKS, LESSONS } from './curriculum.js';
-import { mountWidgets } from './content/circle.js';
+import { mountWidgets } from './content/widgets.js';
 import { state, save, level, levelRange, rank, recordLesson, resetAll, exportCode, importCode } from './store.js';
 
 {

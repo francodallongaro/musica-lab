@@ -344,3 +344,32 @@ small { color: var(--mute); font-size: 13px; }
 .cq-chord small { font: 600 11px Inter, sans-serif; color: var(--mute); }
 .cq-chord.main { border-color: var(--tc); background: color-mix(in srgb, var(--tc) 12%, var(--card)); }
 @media (max-width: 760px) { .cq { grid-template-columns: 1fr; } }
+
+/* ¿Para qué te sirve? + widgets */
+.why { background: var(--tc); color: #fff; border-radius: 16px; padding: 14px 18px; margin: 6px 0 18px; max-width: 900px; }
+.why b { font: 700 18px Sora, sans-serif; }
+.why ul { margin: 6px 0 0; padding-left: 1.2em; }
+.why li { margin: 3px 0; }
+.try { max-width: 1000px; }
+.try > h3 { margin-top: .6em; }
+.wx { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; display: grid; gap: 10px; }
+.wx-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.wx-row button { min-height: 42px; min-width: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--card2); font-weight: 600; cursor: pointer; }
+.wx-row button small { color: inherit; opacity: .7; font-size: 12px; }
+.wx-row button.on { background: var(--tc); border-color: transparent; color: #fff; }
+.wx-row.types button { font-size: 14px; }
+.wx-out { display: grid; gap: 10px; }
+.wx-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.wx-head h3 { margin: 0; flex: 1 1 auto; font-size: 24px; }
+.wx-notes { display: flex; flex-wrap: wrap; gap: 6px; }
+.wx-notes span { display: grid; place-items: center; min-width: 48px; padding: 6px 8px; border-radius: 10px; background: var(--card2); }
+.wx-notes b { font: 700 18px Sora, sans-serif; }
+.wx-notes small { font-size: 12px; color: var(--tc); font-weight: 700; }
+.wx-big { font: 700 26px Sora, sans-serif; margin: 0; color: var(--tc); }
+.wx-lbl, .wx-chk { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 15px; min-height: 44px; }
+.wx-lbl input { width: 140px; }
+.wx-chk input { width: 22px; height: 22px; accent-color: var(--tc); }
+.wx-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.wx-chips span { padding: 10px 14px; border-radius: 12px; background: var(--card2); font: 700 18px Sora, sans-serif; transition: background .15s; }
+.wx-chips span.cur { background: var(--tc); color: #fff; }
+.cq-chord.fn-T { border-color: var(--c-piano); } .cq-chord.fn-SD { border-color: var(--c-acoustic); } .cq-chord.fn-D { border-color: var(--c-guitar); }
