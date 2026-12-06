@@ -290,3 +290,16 @@ small { color: var(--mute); font-size: 13px; }
 .iv-row i { font-style: normal; color: var(--mute); }
 @media (max-width: 600px) { .iv-row { grid-template-columns: 36px minmax(0, 1fr) 40px 24px; } .iv-row .iv-n { display: none; } .iv-row small { grid-column: 2 / 4; } }
 .sync textarea { width: 100%; font: 14px/1.4 ui-monospace, Menlo, monospace; border-radius: 12px; border: 1px solid var(--line); background: var(--card2); padding: 10px; font-size: 16px; }
+
+/* Navegación libre entre lecciones */
+.lp-nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 16px; }
+.lp-nav .back { margin: 0 8px 0 0; }
+.lp-nav select { min-height: 40px; max-width: 100%; font-size: 16px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); padding: 0 10px; }
+.btn.small { min-height: 40px; padding: 0 12px; font-size: 14px; }
+.al-track { margin-top: 14px; }
+.al-track h3 { color: var(--tc); margin: 0 0 8px; }
+.al-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.al-list a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px 0 6px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); text-decoration: none; font-weight: 600; font-size: 15px; }
+.al-list a:hover { border-color: var(--tc); }
+.al-list span { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: var(--card2); font: 700 13px Sora, sans-serif; }
+.al-list a.done span { background: var(--tc); color: #fff; }

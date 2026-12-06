@@ -98,6 +98,11 @@ import { state, save, level, levelRange, rank, recordLesson, resetAll, exportCod
             <div class="bar"><i style="width:${p.pct}%"></i></div><small>${p.done}/${p.total} lecciones</small>
           </a>`; }).join('')}</div>
       </section>
+      <section class="band all-lessons">
+        <h2>Ir directo a cualquier lección</h2>
+        <p class="hint-txt">Todas están abiertas: no hace falta terminar las anteriores.</p>
+        ${TRACKS.map((t) => `<div class="al-track" style="--tc:${t.color}"><h3>${t.name}</h3><div class="al-list">${t.lessons.map((l, k) => `<a href="#l-${l.id}" class="${state.lessons[l.id]?.stars ? 'done' : ''}"><span>${l.exam ? '★' : k + 1}</span>${esc(l.title)}</a>`).join('')}</div></div>`).join('')}
+      </section>
       <section class="band tools">
         <a class="tool" href="#afinador"><b>Afinador</b><span>Cromático + reconocedor de acordes</span></a>
         <a class="tool" href="#diccionario"><b>Diccionario</b><span>Acordes y escalas en piano, mástil y tablatura</span></a>
@@ -157,12 +162,19 @@ import { state, save, level, levelRange, rank, recordLesson, resetAll, exportCod
     const s = state.lessons[id];
     view.innerHTML = `
       <section class="band lesson-page" style="--tc:${L.track.color}">
-        <a class="back" href="#t-${L.track.id}">← ${L.track.name}</a>
+        <div class="lp-nav">
+          <a class="back" href="#t-${L.track.id}">← ${L.track.name}</a>
+          <select id="jump" aria-label="Ir a otra lección">${TRACKS.map((t) => `<optgroup label="${t.name}">${t.lessons.map((l, k) => `<option value="${l.id}" ${l.id === id ? 'selected' : ''}>${l.exam ? '★' : k + 1}. ${esc(l.title)}</option>`).join('')}</optgroup>`).join('')}</select>
+          ${prevNext(L)}
+          <a class="btn small" href="#runner" id="toPractice">Ir a practicar ↓</a>
+        </div>
         <div class="lp-head"><h1>${esc(L.title)}</h1><span class="tag">${esc(L.level)}</span>${s ? `<span class="stars">${starStr(s.stars)}</span>` : ''}</div>
         <div class="theory">${L.text}${L.demo ? `<div class="demo">${L.demo()}</div>` : ''}</div>
         ${L.play ? inputPanel(L) : ''}
         <div id="runner"><button class="btn primary big" id="startBtn">${L.exam ? 'Empezar examen' : 'Practicar'} · ${L.n} ejercicios</button></div>
       </section>`;
+    $('#jump').onchange = (e) => { location.hash = 'l-' + e.target.value; };
+    $('#toPractice').onclick = (e) => { e.preventDefault(); $('#runner').scrollIntoView({ behavior: 'smooth' }); };
     bindTaps($('.theory', view));
     $('.theory', view).addEventListener('click', (e) => { const b = e.target.closest('[data-play]'); if (b) { const [a, c] = b.dataset.play.split(',').map(Number); playMidi(a, { dur: 0.9 }); playMidi(c, { when: 0.7, dur: 0.9 }); playMidi([a, c], { when: 1.5, dur: 1.4 }); } });
     if (L.play) bindInputPanel(L);
@@ -377,6 +389,7 @@ import { state, save, level, levelRange, rank, recordLesson, resetAll, exportCod
     }
     next();
   }
+  const prevNext = (L) => { const ls = L.track.lessons; const k = ls.findIndex((x) => x.id === L.id); return `${ls[k - 1] ? `<a class="btn small" href="#l-${ls[k - 1].id}">← Anterior</a>` : ''}${ls[k + 1] ? `<a class="btn small" href="#l-${ls[k + 1].id}">Siguiente →</a>` : ''}`; };
   const nextIn = (L) => { const ls = L.track.lessons; const k = ls.findIndex((x) => x.id === L.id); return ls[k + 1] ? `<a class="btn" href="#l-${ls[k + 1].id}">Siguiente lección →</a>` : ''; };
 
   // ---------- Afinador ----------

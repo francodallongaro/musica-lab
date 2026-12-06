@@ -1,5 +1,5 @@
 // Cache para uso sin conexión (red primero, cache como respaldo).
-const CACHE = 'musica-lab-v3';
+const CACHE = 'musica-lab-v4';
 const FILES = ['./', 'index.html', 'css/style.css', 'manifest.json', 'js/app.js', 'js/music.js', 'js/audio.js', 'js/input.js', 'js/ui.js', 'js/guitar.js', 'js/exercises.js', 'js/curriculum.js', 'js/store.js', 'icons/icon-192.png', 'icons/icon-180.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k))))); self.clients.claim(); });
