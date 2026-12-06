@@ -1,2 +1,4 @@
 import { TEORIA } from './teoria.js';
-export const CONTENT = { ...TEORIA };
+import { ACUSTICA, ELECTRICA } from './guitarra.js';
+import { PIANO } from './piano.js';
+export const CONTENT = { ...TEORIA, ...ACUSTICA, ...ELECTRICA, ...PIANO };

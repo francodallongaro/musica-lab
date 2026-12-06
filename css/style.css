@@ -316,3 +316,8 @@ small { color: var(--mute); font-size: 13px; }
 .box p, .box ul, .box ol { margin: 4px 0; }
 .steps { padding-left: 1.3em; } .steps li { margin: 4px 0; }
 .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.bars12 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 10px 0; max-width: 620px; }
+.bars12 span { display: grid; padding: 10px; border-radius: 10px; background: var(--card); border: 1px solid var(--line); font: 700 18px Sora, sans-serif; }
+.bars12 span small { font: 600 11px Inter, sans-serif; }
+.bars12 .iv { background: color-mix(in srgb, var(--tc) 18%, var(--card)); }
+.bars12 .v { background: color-mix(in srgb, var(--tc) 38%, var(--card)); }
