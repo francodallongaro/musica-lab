@@ -5,6 +5,7 @@ import { fretboard, marksForPcs, keyboard, bindTaps, gauge, esc } from './ui.js'
 import { tab, scaleTab, tabLabels, chordShapes, chordDiagram } from './guitar.js';
 import { GEN } from './exercises.js';
 import { TRACKS, LESSONS } from './curriculum.js';
+import { mountWidgets } from './content/circle.js';
 import { state, save, level, levelRange, rank, recordLesson, resetAll, exportCode, importCode } from './store.js';
 
 {
@@ -175,6 +176,7 @@ import { state, save, level, levelRange, rank, recordLesson, resetAll, exportCod
       </section>`;
     $('#jump').onchange = (e) => { location.hash = 'l-' + e.target.value; };
     $('#toPractice').onclick = (e) => { e.preventDefault(); $('#runner').scrollIntoView({ behavior: 'smooth' }); };
+    mountWidgets($('.theory', view));
     bindTaps($('.theory', view));
     $('.theory', view).addEventListener('click', (e) => { const b = e.target.closest('[data-play]'); if (b) playButton(b); });
     if (L.play) bindInputPanel(L);

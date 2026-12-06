@@ -77,29 +77,45 @@ ${table(['Intervalo', 'Semitonos', 'Referencia (subiendo)', 'Escuchar'], [
 ${box('Cómo practicar', steps(['Escuchá cada intervalo de la tabla dos o tres veces.', 'En el ejercicio, antes de responder cantá la referencia.', 'Si fallás, volvé a tocar ▶ y compará con la tabla.', '5 minutos por día rinden más que una hora por semana.']))}`,
 
   t5: () => `
-<h3>La fórmula: T T s T T T s</h3>
-<p>Toda escala mayor tiene el mismo patrón de distancias. En una sola cuerda se ve clarísimo: desde C en la 5ª cuerda (traste 3), saltás 2-2-1-2-2-2-1 trastes.</p>
+<h3>Primero: ¿qué es una tonalidad?</h3>
+<p>Casi toda canción gira alrededor de un acorde «casa», donde todo descansa al final. Si la casa es <b>G</b>, decimos que la canción está <b>en G</b>. Esa tonalidad define <b>qué 7 notas y qué 7 acordes «pertenecen»</b> a la canción: los de la escala mayor de G.</p>
+${PP([V('G3', 'maj'), V('C4', 'maj'), V('D4', 'maj'), V('G3', 'maj')], '▶ G – C – D – G: todo «cierra» en G')}
+<h3>La escala mayor: T T s T T T s</h3>
+<p>Toda escala mayor tiene el mismo patrón de distancias (T = 2 trastes, s = 1 traste). En una sola cuerda se ve clarísimo:</p>
 ${T([[5, 3], [5, 5], [5, 7], [5, 8], [5, 10], [5, 12], [5, 14], [5, 15]], { labels: ['C', 'D', 'E', 'F', 'G', 'A', 'B', 'C'], title: 'C mayor en una cuerda: +2 +2 +1 +2 +2 +2 +1' })}
 ${PT([[5, 3], [5, 5], [5, 7], [5, 8], [5, 10], [5, 12], [5, 14], [5, 15]])}
-<h3>Por qué G mayor tiene F♯</h3>
-<p>Aplicá la fórmula desde G: G (T) A (T) B (s) C (T) D (T) E (T) <b>F♯</b> (s) G. Para que de E a la 7ª nota haya un tono, F tiene que subir a F♯. Y se escribe F♯ (no G♭) porque <b>cada letra aparece una sola vez</b>.</p>
-<h3>Los grados</h3>
+<h3>La armadura: cuántos ♯ o ♭ tiene la tonalidad</h3>
+<p>Si aplicás el patrón desde C, salen solo notas naturales. Desde cualquier otra nota, para respetar el patrón <b>alguna nota tiene que subir o bajar</b>. Ejemplo desde G:</p>
+${T([[6, 3], [6, 5], [6, 7], [6, 8], [6, 10], [6, 12], [6, 14], [6, 15]], { labels: ['G', 'A', 'B', 'C', 'D', 'E', 'F♯', 'G'], title: 'G mayor en la 6ª cuerda' })}
+<p>Para que entre E y la 7ª nota haya 2 trastes, F tiene que subir a <b>F♯</b>. Entonces: <b>la armadura de G es «1 sostenido: F♯»</b>. Eso significa que en una canción en G, cada vez que aparezca un F, en realidad es F♯. Así de simple: <b>la armadura es la lista de notas alteradas de la tonalidad</b>.</p>
+<h3>El círculo de quintas</h3>
+<p>Es el mapa de las 12 tonalidades ordenadas por cuántas alteraciones tienen. <b>Tocá cualquier tonalidad</b> para ver sus notas, sus acordes y escucharlos.</p>
+<div data-widget="circle"></div>
+<h3>Cómo se lee</h3>
+<ul>
+  <li><b>Anillo de afuera</b>: tonalidades mayores. <b>Anillo de adentro</b>: su relativa menor (mismas notas). <b>Número chico</b>: la armadura.</li>
+  <li><b>Hacia la derecha</b> (sentido reloj) cada paso es una <b>5ª arriba</b> y suma un <b>♯</b>: C → G (1♯) → D (2♯) → A (3♯)…</li>
+  <li><b>Hacia la izquierda</b> cada paso es una <b>4ª arriba</b> y suma un <b>♭</b>: C → F (1♭) → B♭ (2♭) → E♭ (3♭)…</li>
+  <li><b>Abajo</b> se juntan: G♭ (6♭) suena igual que F♯ (6♯).</li>
+</ul>
+<h3>Para qué te sirve en la guitarra</h3>
+${box('1. Saber qué acordes van juntos', '<p>La tonalidad elegida es el <b>I</b>; su vecino de la izquierda es el <b>IV</b> y el de la derecha el <b>V</b>. Los tres de adentro (debajo) son los menores: <b>vi, ii, iii</b>. Esa «porción de torta» de 6 acordes cubre casi todas las canciones de rock, pop y folk.</p><p>En G: <b>C – G – D</b> afuera y <b>Am – Em – Bm</b> adentro.</p>')}
+${box('2. Descubrir en qué tono está una canción', '<p>Si una canción usa G, C, D y Em, buscalos en el círculo: están todos juntos alrededor de <b>G</b>. Esa es la tonalidad, y ya sabés qué escala usar para improvisar (G mayor, o la pentatónica de Em, su relativa).</p>')}
+${box('3. Transportar y usar el capo', '<p>Para pasar una canción de G a A, «girá» el círculo dos lugares: G→A, C→D, D→E, Em→F♯m. Todos los acordes se mueven igual.</p>')}
+${box('4. Relativa menor = misma escala', '<p>C y Am comparten notas; G y Em también. Por eso la pentatónica de Em sirve para tocar sobre una canción en G.</p>')}
+${box('5. Encadenar dominantes (blues y ragtime)', '<p>Recorriendo el círculo hacia la izquierda con acordes 7, cada uno «resuelve» en el siguiente: <b>E7 → A7 → D7 → G7 → C</b>. Es el motor del ragtime y del blues de Piedmont.</p>' + PP([V('E3', 'dom7'), V('A3', 'dom7'), V('D4', 'dom7'), V('G3', 'dom7'), V('C4', 'maj')], '▶ E7 – A7 – D7 – G7 – C'))}
+<h3>Trucos para memorizarlo</h3>
+${table(['Truco', 'Ejemplo'], [
+    ['Orden de los ♯: <b>F C G D A E B</b> (en ese orden se agregan)', 'D tiene 2♯ → los 2 primeros: F♯ C♯'],
+    ['Con ♯: la tonalidad está <b>un semitono arriba del último ♯</b>', 'Último ♯ = C♯ → tonalidad D'],
+    ['Orden de los ♭: al revés, <b>B E A D G C F</b>', 'E♭ tiene 3♭ → B♭ E♭ A♭'],
+    ['Con ♭: la tonalidad es el <b>anteúltimo ♭</b>', 'B♭ E♭ A♭ → tonalidad E♭'],
+    ['F es la excepción: 1♭ (B♭)', '—'],
+  ])}
+<h3>Los grados de la escala</h3>
 ${table(['Grado', 'Nombre', 'En C', 'Función'], [
-    ['1', 'Tónica', 'C', 'reposo, «casa»'], ['2', 'Supertónica', 'D', 'paso'], ['3', 'Mediante', 'E', 'define mayor/menor'],
-    ['4', 'Subdominante', 'F', 'se aleja de casa'], ['5', 'Dominante', 'G', 'tensión, quiere volver'], ['6', 'Superdominante', 'A', 'tónica de la relativa menor'], ['7', 'Sensible', 'B', 'tira hacia la tónica (semitono)'],
-  ])}
-<h3>Armaduras: el círculo de quintas</h3>
-<p>Cada tonalidad tiene una cantidad fija de ♯ o ♭ (la <b>armadura</b>). Subiendo de a quintas (C → G → D…) se agrega un sostenido; bajando de a quintas (C → F → B♭…) se agrega un bemol.</p>
-${table(['Tonalidad', 'Armadura', 'Notas alteradas', 'Relativa menor', 'Escuchar'], [
-    ['C', '—', '—', 'Am', P(S('C4', 'major'))], ['G', '1♯', 'F♯', 'Em', P(S('G3', 'major'))], ['D', '2♯', 'F♯ C♯', 'Bm', P(S('D4', 'major'))],
-    ['A', '3♯', 'F♯ C♯ G♯', 'F♯m', P(S('A3', 'major'))], ['E', '4♯', 'F♯ C♯ G♯ D♯', 'C♯m', P(S('E3', 'major'))], ['B', '5♯', '+ A♯', 'G♯m', P(S('B3', 'major'))],
-    ['F', '1♭', 'B♭', 'Dm', P(S('F3', 'major'))], ['B♭', '2♭', 'B♭ E♭', 'Gm', P(S('Bb3', 'major'))], ['E♭', '3♭', 'B♭ E♭ A♭', 'Cm', P(S('Eb4', 'major'))], ['A♭', '4♭', 'B♭ E♭ A♭ D♭', 'Fm', P(S('Ab3', 'major'))],
-  ])}
-${box('Truco para memorizar', '<p>Orden de sostenidos: <b>F C G D A E B</b>. Orden de bemoles: al revés, <b>B E A D G C F</b>. Si una tonalidad tiene 3♯, son los tres primeros: F♯ C♯ G♯.</p>')}
-<h3>En la guitarra: una posición</h3>
-${FB('G', 'major', { frets: 12 })}
-<p>La <b>relativa menor</b> usa las mismas notas empezando en el 6º grado: G mayor y E menor comparten todo. Por eso la pentatónica de Em te sirve para improvisar en G.</p>`,
-
+    ['1', 'Tónica', 'C', 'reposo, «casa»'], ['4', 'Subdominante', 'F', 'se aleja de casa'], ['5', 'Dominante', 'G', 'tensión, quiere volver'], ['6', 'Relativa menor', 'A', 'tónica de Am'], ['7', 'Sensible', 'B', 'tira medio tono hacia la tónica'],
+  ])}`,
   t6: () => `
 <h3>Los acordes se arman con terceras</h3>
 <p>Un acorde básico (<b>tríada</b>) es una nota + su 3ª + su 5ª. Según qué 3ª y qué 5ª uses, cambia el carácter.</p>

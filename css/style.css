@@ -321,3 +321,26 @@ small { color: var(--mute); font-size: 13px; }
 .bars12 span small { font: 600 11px Inter, sans-serif; }
 .bars12 .iv { background: color-mix(in srgb, var(--tc) 18%, var(--card)); }
 .bars12 .v { background: color-mix(in srgb, var(--tc) 38%, var(--card)); }
+
+/* Círculo de quintas */
+.cq { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; margin: 12px 0; }
+.cq-svg { width: 100%; max-width: 440px; display: block; margin: 0 auto; }
+.cq-maj, .cq-min { cursor: pointer; stroke: var(--bg); stroke-width: 2; transition: fill .15s; }
+.cq-maj { fill: var(--card); }
+.cq-min { fill: var(--card2); }
+.cq-maj.on { fill: color-mix(in srgb, var(--tc) 30%, var(--card)); }
+.cq-maj.sel { fill: var(--tc); }
+.cq-min.on { fill: color-mix(in srgb, var(--tc) 18%, var(--card2)); }
+.cq-t1 { font: 800 19px Sora, sans-serif; text-anchor: middle; fill: var(--ink); cursor: pointer; }
+.cq-t2 { font: 600 14px Inter, sans-serif; text-anchor: middle; fill: var(--ink); cursor: pointer; }
+.cq-t3 { font: 600 11px Inter, sans-serif; text-anchor: middle; fill: var(--mute); pointer-events: none; }
+.cq-role { font: 700 10px Inter, sans-serif; text-anchor: middle; fill: var(--mute); pointer-events: none; }
+.cq-hub { fill: var(--tc); }
+.cq-hub-t { font: 800 28px Sora, sans-serif; text-anchor: middle; fill: #fff; }
+.cq-hub-s { font: 600 13px Inter, sans-serif; text-anchor: middle; fill: #fff; }
+.cq-title small { font: 500 15px Inter, sans-serif; color: var(--mute); }
+.cq-chords { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 6px; }
+.cq-chord { display: grid; min-height: 56px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); font: 700 17px Sora, sans-serif; cursor: pointer; place-items: center; padding: 4px; }
+.cq-chord small { font: 600 11px Inter, sans-serif; color: var(--mute); }
+.cq-chord.main { border-color: var(--tc); background: color-mix(in srgb, var(--tc) 12%, var(--card)); }
+@media (max-width: 760px) { .cq { grid-template-columns: 1fr; } }
