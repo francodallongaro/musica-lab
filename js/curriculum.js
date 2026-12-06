@@ -5,6 +5,7 @@ import { N, scaleNotes, chordNotes, pc, name, diatonic, chordName } from './musi
 import { fretboard, marksForPcs, keyboard } from './ui.js';
 import { tab, scaleTab, tabLabels, chordShapes, chordDiagram, midiAt } from './guitar.js';
 import { LICKS, PROGS } from './exercises.js';
+import { CONTENT } from './content/index.js';
 
 const degLabel = (root) => (p) => ['R', '♭2', '2', '♭3', '3', '4', '♭5', '5', '♭6', '6', '♭7', '7'][(p - pc(root) + 12) % 12];
 const fbScale = (r, t, frets = 15) => { const root = N(r); return fretboard(marksForPcs(scaleNotes(root, t).map(pc), pc(root), degLabel(root), { frets })); };
@@ -39,7 +40,7 @@ export const TRACKS = [
       { id: 't3', title: 'Intervalos', level: 'Grado 2–3', ex: [['intervalFret'], ['intervalFret'], ['intervalName'], ['intervalBuild']], n: 12,
         text: `<h3>¿Qué es un intervalo?</h3>
 <p>Es la <b>distancia entre dos notas</b>. En la guitarra se mide fácil: <b>1 semitono = 1 traste</b>. Cada distancia tiene un nombre y, sobre todo, <b>un sonido propio</b>. Tocá ▶ en cada fila para escucharla desde Mi.</p>
-<div class="iv-table">${IV_ROWS.map(([t, nm, short, note, feel]) => `<button class="iv-row" data-play="40,${40 + t}"><span class="iv-t">${t}</span><b>${nm}</b><span class="iv-s">${short}</span><span class="iv-n">${note}</span><small>${feel}</small><i>▶</i></button>`).join('')}</div>
+<div class="iv-table">${IV_ROWS.map(([t, nm, short, note, feel]) => `<button class="iv-row" data-play="40,${40 + t}" data-kind="iv"><span class="iv-t">${t}</span><b>${nm}</b><span class="iv-s">${short}</span><span class="iv-n">${note}</span><small>${feel}</small><i>▶</i></button>`).join('')}</div>
 <p class="hint-txt">Trastes = semitonos desde el Mi al aire (6ª cuerda).</p>
 <h3>Número y calidad</h3>
 <p>El <b>número</b> se cuenta por letras, incluyendo la primera: de C a E hay 3 letras (C-D-E) → es una <b>3ª</b>. La <b>calidad</b> la da la cantidad de semitonos: 3 = menor, 4 = mayor. Por eso C→E♭ también es una 3ª (menor) aunque suene igual que C→D♯.</p>
@@ -160,4 +161,5 @@ export const TRACKS = [
   },
 ];
 
+for (const t of TRACKS) for (const l of t.lessons) if (CONTENT[l.id]) { l.text = CONTENT[l.id](); l.demo = null; }
 export const LESSONS = Object.fromEntries(TRACKS.flatMap((t) => t.lessons.map((l) => [l.id, { ...l, track: t }])));

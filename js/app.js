@@ -176,7 +176,7 @@ import { state, save, level, levelRange, rank, recordLesson, resetAll, exportCod
     $('#jump').onchange = (e) => { location.hash = 'l-' + e.target.value; };
     $('#toPractice').onclick = (e) => { e.preventDefault(); $('#runner').scrollIntoView({ behavior: 'smooth' }); };
     bindTaps($('.theory', view));
-    $('.theory', view).addEventListener('click', (e) => { const b = e.target.closest('[data-play]'); if (b) { const [a, c] = b.dataset.play.split(',').map(Number); playMidi(a, { dur: 0.9 }); playMidi(c, { when: 0.7, dur: 0.9 }); playMidi([a, c], { when: 1.5, dur: 1.4 }); } });
+    $('.theory', view).addEventListener('click', (e) => { const b = e.target.closest('[data-play]'); if (b) playButton(b); });
     if (L.play) bindInputPanel(L);
     $('#startBtn').onclick = () => { audioCtx(); runLesson(L, $('#runner')); };
   }
@@ -388,6 +388,37 @@ import { state, save, level, levelRange, rank, recordLesson, resetAll, exportCod
       $('#again').onclick = () => runLesson(L, el);
     }
     next();
+  }
+  // Botones ▶ del contenido
+  function playButton(b) {
+    audioCtx();
+    const kind = b.dataset.kind || 'seq';
+    const d = b.dataset.play;
+    b.classList.add('playing');
+    let total = 1;
+    if (kind === 'prog') {
+      d.split(';').forEach((c, k) => { const ms = c.split(',').map(Number); playMidi(ms, { when: k * 1.25, dur: 1.3 }); playMidi(Math.min(...ms) - 12, { when: k * 1.25, dur: 1.3, vol: 0.18 }); });
+      total = d.split(';').length * 1.25;
+    } else if (kind === 'chord') {
+      const ms = d.split(',').map(Number);
+      ms.forEach((m, k) => playMidi(m, { when: k * 0.03, dur: 2 }));
+      ms.forEach((m, k) => playMidi(m, { when: 2.1 + k * 0.28, dur: 0.8 }));
+      total = 2.1 + ms.length * 0.28;
+    } else if (kind === 'iv') {
+      const [a, c] = d.split(',').map(Number);
+      playMidi(a, { dur: 0.9 }); playMidi(c, { when: 0.7, dur: 0.9 }); playMidi([a, c], { when: 1.5, dur: 1.4 });
+      total = 2.9;
+    } else {
+      const swing = kind === 'swing';
+      let t = 0;
+      d.split(',').forEach((x, k) => {
+        const ms = x.split('+').map(Number);
+        playMidi(ms.length > 1 ? ms : ms[0], { when: t, dur: ms.length > 1 ? 1.1 : 0.6 });
+        t += ms.length > 1 ? 0.9 : swing ? (k % 2 ? 0.17 : 0.33) : 0.38;
+      });
+      total = t + 0.5;
+    }
+    setTimeout(() => b.classList.remove('playing'), total * 1000);
   }
   const prevNext = (L) => { const ls = L.track.lessons; const k = ls.findIndex((x) => x.id === L.id); return `${ls[k - 1] ? `<a class="btn small" href="#l-${ls[k - 1].id}">← Anterior</a>` : ''}${ls[k + 1] ? `<a class="btn small" href="#l-${ls[k + 1].id}">Siguiente →</a>` : ''}`; };
   const nextIn = (L) => { const ls = L.track.lessons; const k = ls.findIndex((x) => x.id === L.id); return ls[k + 1] ? `<a class="btn" href="#l-${ls[k + 1].id}">Siguiente lección →</a>` : ''; };

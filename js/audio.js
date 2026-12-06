@@ -2,11 +2,30 @@
 import { freqToMidi, CHORDS, IV } from './music.js';
 
 let ctx = null;
+// iOS: que el audio suene aunque el iPad esté en modo silencio
+function setSession(type) { try { if (navigator.audioSession) navigator.audioSession.type = type; } catch {} }
+let silentEl = null;
+function unlockSilentSwitch() {
+  if (silentEl || navigator.audioSession) return;
+  // WAV de 0,1 s en silencio en loop: hace que Safari use el canal de "reproducción" y no el de timbre
+  const sr = 8000, n = 800, b = new ArrayBuffer(44 + n * 2), v = new DataView(b);
+  const w = (o, str) => [...str].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
+  silentEl = document.createElement('audio');
+  silentEl.src = URL.createObjectURL(new Blob([b], { type: 'audio/wav' }));
+  silentEl.loop = true;
+  silentEl.setAttribute('playsinline', '');
+  silentEl.play().catch(() => { silentEl = null; });
+}
 export function audioCtx() {
-  if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
-  if (ctx.state === 'suspended') ctx.resume();
+  if (!ctx) { setSession(mic?.running ? 'play-and-record' : 'playback'); ctx = new (window.AudioContext || window.webkitAudioContext)(); }
+  if (ctx.state !== 'running') ctx.resume();
+  unlockSilentSwitch();
   return ctx;
 }
+// Desbloquear audio en el primer toque (gesto del usuario)
+['pointerdown', 'touchend', 'keydown'].forEach((ev) => window.addEventListener(ev, () => audioCtx(), { capture: true, passive: true }));
 
 // ---------- Síntesis simple para ejemplos auditivos ----------
 export function playMidi(midis, { dur = 1.2, when = 0, gap = 0, vol = 0.22 } = {}) {
@@ -85,6 +104,7 @@ class Listener {
   async start(deviceId) {
     if (!navigator.mediaDevices?.getUserMedia) throw new Error('Este navegador no permite micrófono (¿estás en https?).');
     this.stop();
+    setSession('play-and-record');
     const c = audioCtx();
     const audio = { echoCancellation: false, noiseSuppression: false, autoGainControl: false };
     if (deviceId) audio.deviceId = { exact: deviceId };
@@ -119,6 +139,7 @@ class Listener {
     this.stream?.getTracks().forEach((t) => t.stop());
     this.stream = null;
     this.src?.disconnect();
+    setSession('playback');
     this.emit({ type: 'state', running: false });
   }
 
