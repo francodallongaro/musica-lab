@@ -6,6 +6,7 @@ import { tab, scaleTab, tabLabels, chordShapes, chordDiagram } from './guitar.js
 import { GEN } from './exercises.js';
 import { TRACKS, LESSONS } from './curriculum.js';
 import { mountWidgets } from './content/widgets.js';
+import { jamView } from './jam.js';
 import { state, save, level, levelRange, rank, recordLesson, resetAll, exportCode, importCode } from './store.js';
 
 {
@@ -57,6 +58,7 @@ import { state, save, level, levelRange, rank, recordLesson, resetAll, exportCod
     window.scrollTo(0, 0);
     if (h.startsWith('t-')) return trackView(h.slice(2));
     if (h.startsWith('l-')) return lessonView(h.slice(2));
+    if (h === 'jam' || h.startsWith('jam-')) { const [, style, key] = h.split('-'); return addCleanup(jamView(view, { style, key })); }
     if (h === 'afinador') return tunerView();
     if (h === 'diccionario') return dictView();
     if (h === 'progreso') return progressView();

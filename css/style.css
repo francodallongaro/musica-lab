@@ -373,3 +373,23 @@ small { color: var(--mute); font-size: 13px; }
 .wx-chips span { padding: 10px 14px; border-radius: 12px; background: var(--card2); font: 700 18px Sora, sans-serif; transition: background .15s; }
 .wx-chips span.cur { background: var(--tc); color: #fff; }
 .cq-chord.fn-T { border-color: var(--c-piano); } .cq-chord.fn-SD { border-color: var(--c-acoustic); } .cq-chord.fn-D { border-color: var(--c-guitar); }
+
+/* Sala de práctica */
+.jam-styles { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; margin: 14px 0; }
+.jam-styles button { display: grid; text-align: left; gap: 2px; padding: 12px 14px; min-height: 64px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); cursor: pointer; }
+.jam-styles button b { font: 700 16px Sora, sans-serif; }
+.jam-styles button small { color: var(--mute); }
+.jam-styles button.on { background: var(--accent); color: #fff; border-color: transparent; }
+.jam-styles button.on small { color: #fff; opacity: .85; }
+.jam-main { display: grid; gap: 12px; }
+.jam-chart { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; }
+.jam-chart span { display: grid; padding: 10px; border-radius: 10px; background: var(--card2); font: 700 18px Sora, sans-serif; transition: background .15s; }
+.jam-chart span small { font: 600 11px Inter, sans-serif; color: var(--mute); }
+.jam-chart span.cur { background: var(--accent); color: #fff; }
+.jam-chart span.cur small { color: #fff; }
+.fb-mark.hit circle { fill: var(--c-piano); }
+.fb-mark.hit text { fill: #fff; }
+.pedals { margin-top: 16px; }
+.pedal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.pedal-grid label { display: grid; gap: 6px; font-weight: 600; font-size: 15px; background: var(--card2); border-radius: 12px; padding: 10px 12px; }
+.pedal-grid input, .pedal-grid select { width: 100%; min-height: 36px; font-size: 16px; }
