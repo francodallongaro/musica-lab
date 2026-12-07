@@ -55,6 +55,23 @@ export const EXTRAS = {
   g7: { why: ['Sonido neoclásico y flamenco (armónica, frigio dominante).', 'Herramientas de jazz moderno (melódica).'],
     widget: w('explorer', { mode: 'scale', types: 'harmonic,melodic', root: 'E', view: 'guitar', drone: '1' }) },
 
+  g9: { why: ['Solos lentos que «hablan» y emocionan con pocas notas.', 'Controlar vibrato y bends: lo que distingue a un guitarrista de otro.', 'Pensar el solo como una conversación (pregunta y respuesta).'], widget: w('tab', { licks: 'bbBox,bbAnswer', bpm: '58' }) },
+  g10: { why: ['El vocabulario base del blues-rock para zapar en cualquier lado.', 'Bends afinados y mezcla de 3ª menor/mayor.'], widget: w('tab', { licks: 'clapton', bpm: '80' }) },
+  g11: { why: ['Solos melódicos y emotivos sin tocar rápido.', 'Usar delay y reverb como parte de la frase.'], widget: w('tab', { licks: 'gilmour', bpm: '60' }) },
+  g12: { why: ['Crear riffs propios: la base de una canción de rock.', 'Ritmo y peso en las cuerdas graves.'], widget: w('tab', { licks: 'page', bpm: '92' }) },
+  g13: { why: ['Solos dulces sobre acordes mayores, más allá del blues menor.', 'Dobles cuerdas para adornar canciones.'], widget: w('tab', { licks: 'mayer', bpm: '76' }) },
+  g14: { why: ['Texturas grandes con partes simples.', 'Usar el delay en tempo, una herramienta de todo el rock moderno.'], widget: w('tab', { licks: 'edge', bpm: '124' }) },
+  c1: { why: ['Convertir una idea de 3 notas en una melodía entera.', 'Entender por qué las melodías que recordás son tan simples.'], widget: w('melody', { prog: 'pop' }) },
+  c2: { why: ['Armar progresiones que suenen «bien» sin adivinar.', 'Elegir el clima (alegre, triste) con el orden de los acordes.'], widget: w('builder') },
+  c3: { why: ['Que tu melodía encaje siempre con los acordes.', 'Saber qué notas van en los tiempos fuertes.'], widget: w('melody', { prog: 'vi' }) },
+  c4: { why: ['Pasar de una idea suelta a una canción completa.', 'Dar contraste entre verso y estribillo.'], widget: w('builder') },
+  c5: { why: ['Crear riffs que se recuerden (guitarra) u ostinatos (piano).', 'Encontrar el gancho de tu tema.'], widget: w('tab', { licks: 'page,edge', bpm: '90' }) },
+  c6: { why: ['Sonar más sofisticado con un solo acorde cambiado.', 'Entender los «acordes raros» de Beatles, Fito Páez o Spinetta.'], widget: w('builder', { colors: '1' }) },
+  c7: { why: ['Componer música instrumental o de cine con intención.', 'Elegir el recurso según la emoción que buscás.'], widget: w('prog', { progs: 'epic,lydian,mediant,minorV,borrow', instrument: 'piano' }) },
+  c8: { why: ['Terminar tu primer tema completo.', 'Juntar todo: progresión, motivo, forma, riff y color.'], widget: w('builder', { colors: '1' }) + w('melody', { prog: 'pop' }) },
+  a8: { why: ['Tocar blues acústico solo, con bajo y melodía.', 'Conectar el fingerpicking con el vocabulario de Clapton.'], widget: w('tab', { licks: 'claptonAc', bpm: '70' }) },
+  a9: { why: ['Acompañar canciones con un sonido moderno y lleno.', 'Acordes abiertos que suenan bien con poco movimiento.'], widget: w('tab', { licks: 'mayerAc', bpm: '80' }) },
+
   // ---------- Piano ----------
   p1: { why: ['Ubicar cualquier nota sin dudar, la base de todo lo demás en el piano.', 'Pasar lo que sabés de la guitarra al teclado.'],
     widget: w('notes') },

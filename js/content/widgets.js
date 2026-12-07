@@ -245,7 +245,122 @@ function harmony(el) {
   el.addEventListener('input', (e) => { if (e.target.dataset.act === 'sev') { st.sev = e.target.checked; render(); } });
 }
 
-const W = { explorer, intervals, notes, tab: tabPlayer, prog: progPlayer, harmony, circle: mountCircle };
+
+// ---------- Composición: acordes de una tonalidad (con colores prestados) ----------
+const KEYS_C = ['C', 'G', 'D', 'A', 'E', 'F'];
+const chordMids = (r, q) => { const base = 55 + ((pc(r) - 7 + 12) % 12); return CHORDS[q].iv.map((k) => base + IV[k][1]); };
+function palette(key, colors) {
+  const k = N(key);
+  const dia = diatonic(k, 'major', false).filter((c) => c.q !== 'dim').map((c) => ({ root: c.root, q: c.q, roman: c.roman }));
+  if (!colors) return dia;
+  return [...dia,
+    { root: transpose(k, 'P4'), q: 'min', roman: 'iv', color: 1 },
+    { root: transpose(k, 'm7'), q: 'maj', roman: '♭VII', color: 1 },
+    { root: transpose(k, 'm6'), q: 'maj', roman: '♭VI', color: 1 },
+    { root: transpose(k, 'M3'), q: 'dom7', roman: 'V/vi', color: 1 },
+    { root: transpose(k, 'M6'), q: 'dom7', roman: 'V/ii', color: 1 },
+  ];
+}
+
+// Constructor de progresiones: elegís acordes y los loopeás.
+function builder(el) {
+  const colors = el.dataset.colors === '1';
+  const st = { key: 'C', seq: [0, 4, 5, 3], bpm: 84, playing: false, idx: -1, timer: null };
+  const pal = () => palette(st.key, colors);
+  const lab = (c) => chordName(c.root, c.q);
+  const render = () => {
+    const P = pal();
+    el.innerHTML = `<div class="wx">
+      <div class="wx-row">Tonalidad: ${btns(KEYS_C.map((k) => [k, name(N(k))]), st.key, 'key')}</div>
+      <div class="wx-out">
+        <p class="hint-txt">Tocá un acorde para sumarlo (máx. 8). Tocá uno de la progresión para sacarlo.</p>
+        <div class="cq-chords">${P.map((c, i) => `<button class="cq-chord ${c.color ? 'fn-color' : ''}" data-add="${i}"><small>${c.roman}</small>${lab(c)}</button>`).join('')}</div>
+        <div class="seq-slots">${st.seq.length ? st.seq.map((i, j) => `<button data-del="${j}" class="${j === st.idx ? 'cur' : ''}"><small>${P[i].roman}</small>${lab(P[i])}</button>`).join('') : '<em>Vacía: sumá acordes</em>'}</div>
+        <div class="row"><button class="btn primary" data-act="play">${st.playing ? '■ Parar' : '▶ Loop'}</button>
+          <button class="btn" data-act="clear">Borrar</button>
+          <label class="wx-lbl">Tempo <input type="range" min="50" max="140" value="${st.bpm}" data-act="bpm"> <b>${st.bpm}</b></label></div>
+      </div></div>`;
+  };
+  const stop = () => { clearTimeout(st.timer); st.playing = false; st.idx = -1; render(); };
+  const step = () => {
+    if (!alive(el) || !st.playing) return;
+    if (!st.seq.length) return stop();
+    st.idx = (st.idx + 1) % st.seq.length;
+    const c = pal()[st.seq[st.idx]]; const beat = 60 / st.bpm; const m = chordMids(c.root, c.q);
+    playMidi(36 + ((pc(c.root) + 12 - 0) % 12) + (pc(c.root) < 4 ? 12 : 0), { dur: beat * 4, vol: 0.2 });
+    for (let b = 0; b < 4; b++) playMidi(m, { when: b * beat, dur: beat * 0.95, vol: b ? 0.13 : 0.19 });
+    el.querySelectorAll('.seq-slots button').forEach((x, j) => x.classList.toggle('cur', j === st.idx));
+    st.timer = setTimeout(step, beat * 4000);
+  };
+  render();
+  el.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b || !el.contains(b)) return;
+    if (b.dataset.key) { st.key = b.dataset.key; render(); }
+    else if (b.dataset.add) { const c = pal()[+b.dataset.add]; playMidi([36 + pc(c.root) + (pc(c.root) < 4 ? 12 : 0), ...chordMids(c.root, c.q)], { dur: 1.3 }); if (st.seq.length < 8) { st.seq.push(+b.dataset.add); render(); } }
+    else if (b.dataset.del) { st.seq.splice(+b.dataset.del, 1); if (st.idx >= st.seq.length) st.idx = -1; render(); }
+    else if (b.dataset.act === 'clear') { st.seq = []; stop(); }
+    else if (b.dataset.act === 'play') { audioCtx(); if (st.playing) stop(); else { st.playing = true; st.idx = -1; render(); step(); } }
+  });
+  el.addEventListener('input', (e) => { if (e.target.dataset.act === 'bpm') { st.bpm = +e.target.value; e.target.nextElementSibling.textContent = st.bpm; } });
+}
+
+// Secuenciador de melodía: 16 pasos (4 por acorde) sobre la escala, con las notas del acorde marcadas.
+const MEL_PROGS = { pop: [0, 4, 5, 3], vi: [5, 3, 0, 4], cad: [0, 3, 4, 0], triste: [5, 1, 4, 5] };
+function melody(el) {
+  const st = { key: el.dataset.key || 'C', prog: el.dataset.prog || 'pop', grid: Array(16).fill(-1), bpm: 92, playing: false, pos: -1, timer: null };
+  const k = () => N(st.key);
+  const scale = () => { const sc = scaleNotes(k(), 'major'); const r = 60 + ((pc(k()) + 12) % 12 > 5 ? pc(k()) - 12 : pc(k())); const st8 = sc.map((n) => r + ((pc(n) - pc(k()) + 12) % 12)); return [...st8, r + 12]; };
+  const chords = () => { const d = diatonic(k(), 'major'); return MEL_PROGS[st.prog].map((i) => d[i]); };
+  const render = () => {
+    const sc = scale(); const cs = chords();
+    const rows = sc.map((m, ri) => ri).reverse();
+    el.innerHTML = `<div class="wx">
+      <div class="wx-row">Tonalidad: ${btns(['C', 'G', 'D', 'F', 'A'].map((x) => [x, name(N(x))]), st.key, 'key')}</div>
+      <div class="wx-row">Acordes: ${btns(Object.keys(MEL_PROGS).map((p) => [p, MEL_PROGS[p].map((i) => diatonic(k(), 'major')[i].roman).join('–')]), st.prog, 'prog')}</div>
+      <div class="wx-out">
+        <div class="mel-grid" style="--cols:16">
+          <div class="mel-head">${cs.map((c) => `<span>${chordName(c.root, c.q)}</span>`).join('')}</div>
+          ${rows.map((ri) => { const m = sc[ri]; return `<div class="mel-row"><b>${pcName(m % 12)}</b>${Array.from({ length: 16 }, (_, s) => { const c = cs[s >> 2]; const ct = c.notes.some((n) => pc(n) === m % 12); return `<button data-cell="${s}:${ri}" class="${st.grid[s] === ri ? 'on' : ''} ${ct ? 'ct' : ''} ${s % 4 === 0 ? 'bl' : ''} ${s === st.pos ? 'now' : ''}"></button>`; }).join('')}</div>`; }).join('')}
+        </div>
+        <p class="hint-txt">Celdas resaltadas = notas del acorde que suena (las más seguras en los tiempos 1 y 3). Una nota por paso.</p>
+        <div class="row"><button class="btn primary" data-act="play">${st.playing ? '■ Parar' : '▶ Loop'}</button>
+          <button class="btn" data-act="clear">Borrar</button><button class="btn" data-act="rand">Idea al azar</button>
+          <label class="wx-lbl">Tempo <input type="range" min="60" max="140" value="${st.bpm}" data-act="bpm"> <b>${st.bpm}</b></label></div>
+      </div></div>`;
+  };
+  const stop = () => { clearTimeout(st.timer); st.playing = false; st.pos = -1; render(); };
+  const tick = () => {
+    if (!alive(el) || !st.playing) return;
+    st.pos = (st.pos + 1) % 16;
+    const beat = 60 / st.bpm; const sc = scale();
+    if (st.pos % 4 === 0) { const c = chords()[st.pos >> 2]; const m = chordMids(c.root, c.q).map((x) => x - 12); playMidi(m, { dur: beat * 4, vol: 0.09 }); playMidi(36 + pc(c.root) + (pc(c.root) < 4 ? 12 : 0), { dur: beat * 4, vol: 0.16 }); }
+    if (st.grid[st.pos] >= 0) playMidi(sc[st.grid[st.pos]] + 12, { dur: beat * 0.9, vol: 0.24 });
+    el.querySelectorAll('.mel-row button').forEach((b) => b.classList.toggle('now', +b.dataset.cell.split(':')[0] === st.pos));
+    st.timer = setTimeout(tick, beat * 1000);
+  };
+  const randomIdea = () => {
+    const sc = scale(); const cs = chords(); let cur = 2;
+    st.grid = Array.from({ length: 16 }, (_, s) => {
+      const c = cs[s >> 2]; const cts = sc.map((m, i) => i).filter((i) => c.notes.some((n) => pc(n) === sc[i] % 12));
+      if (s % 2 === 1 && Math.random() < 0.45) return -1;
+      if (s % 4 === 0 || s === 15) { cur = cts.reduce((a, b) => (Math.abs(b - cur) < Math.abs(a - cur) ? b : a)); return s === 15 ? (sc.length - 1 === cur ? cur : 0) : cur; }
+      cur = Math.max(0, Math.min(7, cur + (Math.random() < 0.5 ? -1 : 1))); return cur;
+    });
+  };
+  render();
+  el.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b || !el.contains(b)) return;
+    if (b.dataset.cell) { const [s, r] = b.dataset.cell.split(':').map(Number); st.grid[s] = st.grid[s] === r ? -1 : r; if (st.grid[s] >= 0) playMidi(scale()[r] + 12, { dur: 0.5 }); render(); }
+    else if (b.dataset.key) { st.key = b.dataset.key; render(); }
+    else if (b.dataset.prog) { st.prog = b.dataset.prog; render(); }
+    else if (b.dataset.act === 'clear') { st.grid.fill(-1); render(); }
+    else if (b.dataset.act === 'rand') { randomIdea(); render(); }
+    else if (b.dataset.act === 'play') { audioCtx(); if (st.playing) stop(); else { st.playing = true; st.pos = -1; render(); tick(); } }
+  });
+  el.addEventListener('input', (e) => { if (e.target.dataset.act === 'bpm') { st.bpm = +e.target.value; e.target.nextElementSibling.textContent = st.bpm; } });
+}
+
+const W = { builder, melody, explorer, intervals, notes, tab: tabPlayer, prog: progPlayer, harmony, circle: mountCircle };
 export function mountWidgets(root) {
   root.querySelectorAll('[data-widget]').forEach((el) => { const f = W[el.dataset.widget]; if (f) f(el); });
 }

@@ -20,6 +20,7 @@ LAYOUT: barra superior fija, bandas a todo el ancho, grillas que se apilan bajo 
   --c-acoustic: #d9893b;
   --c-guitar: #ff5a3c;
   --c-piano: #17a9a0;
+  --c-comp: #e0457b;
   --tc: var(--accent);
   --wood: light-dark(#3a2a20, #2a1e18);
   --radius: 18px;
@@ -393,3 +394,24 @@ small { color: var(--mute); font-size: 13px; }
 .pedal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
 .pedal-grid label { display: grid; gap: 6px; font-weight: 600; font-size: 15px; background: var(--card2); border-radius: 12px; padding: 10px 12px; }
 .pedal-grid input, .pedal-grid select { width: 100%; min-height: 36px; font-size: 16px; }
+
+/* Composición */
+.cq-chord.fn-color { border-style: dashed; border-color: var(--c-comp); }
+.seq-slots { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; min-height: 52px; align-items: center; }
+.seq-slots button { border: 2px solid var(--c-comp); background: var(--card); color: inherit; border-radius: 12px; padding: 6px 12px; font: 700 16px Sora, sans-serif; display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+.seq-slots button small { font: 500 11px Inter, sans-serif; opacity: .7; }
+.seq-slots button.cur { background: var(--c-comp); color: #fff; }
+.mel-grid { overflow-x: auto; padding-bottom: 6px; }
+.mel-head { display: grid; grid-template-columns: 34px repeat(4, 1fr); min-width: 520px; font: 700 13px Sora, sans-serif; color: var(--c-comp); }
+.mel-head span:first-child { grid-column: 2; }
+.mel-row { display: grid; grid-template-columns: 34px repeat(16, 1fr); gap: 3px; min-width: 520px; margin-top: 3px; }
+.mel-row b { font: 600 12px Inter, sans-serif; align-self: center; opacity: .8; }
+.mel-row button { height: 26px; border: 0; border-radius: 6px; background: color-mix(in srgb, currentColor 8%, transparent); cursor: pointer; }
+.mel-row button.ct { background: color-mix(in srgb, var(--c-comp) 22%, transparent); }
+.mel-row button.bl { box-shadow: inset 2px 0 0 color-mix(in srgb, currentColor 25%, transparent); }
+.mel-row button.on { background: var(--c-comp); }
+.mel-row button.now { outline: 2px solid var(--c-piano); }
+.form-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+.form-row span { padding: 6px 10px; border-radius: 8px; font: 600 13px Inter, sans-serif; background: color-mix(in srgb, var(--c-comp) 15%, transparent); }
+.form-row .sec-estribillo { background: var(--c-comp); color: #fff; }
+.form-row .sec-puente { background: color-mix(in srgb, var(--c-theory) 35%, transparent); }

@@ -13,7 +13,45 @@ const pick = (p, def) => (p && p.length ? p : def);
 const DEG = (root) => (p) => { const k = Object.keys(IV).find((k) => IV[k][1] === ((p - pc(root) + 12) % 12) && k !== 'P8'); return { P1: 'R', m2: '♭2', M2: '2', m3: '♭3', M3: '3', P4: '4', A4: '♯4', d5: '♭5', P5: '5', A5: '♯5', m6: '♭6', M6: '6', d7: '6', m7: '♭7', M7: '7' }[k]; };
 const midiOf = (n, octave = 4) => (octave + 1) * 12 + [0, 2, 4, 5, 7, 9, 11][n.l] + n.a;
 
+
+// Banco de preguntas de composición: t = tema, p = pregunta, a = correcta, w = incorrectas, e = explicación.
+const COMP_Q = [
+  { t: 'motivo', p: 'Repetir un motivo empezando en otra nota de la escala se llama…', a: 'Secuencia', w: ['Inversión', 'Modulación', 'Cadencia'], e: 'Secuencia: misma forma, otra altura.' },
+  { t: 'motivo', p: 'La fórmula AAAB significa…', a: 'Repetir 3 veces y cambiar el final', w: ['Cuatro motivos distintos', 'Repetir 4 veces igual', 'Alternar dos motivos'], e: 'Tres veces igual crea expectativa, la cuarta sorprende.' },
+  { t: 'motivo', p: 'Si el motivo subía y ahora baja con los mismos intervalos, es una…', a: 'Inversión', w: ['Secuencia', 'Repetición', 'Síncopa'] },
+  { t: 'motivo', p: '¿Cuántas notas suele tener un motivo?', a: 'Entre 2 y 6', w: ['Más de 16', 'Una sola', 'Exactamente 8'] },
+  { t: 'prog', p: '¿Qué acorde genera más tensión hacia el I?', a: 'V', w: ['IV', 'vi', 'iii'], e: 'El V contiene la sensible, que quiere subir a la tónica.' },
+  { t: 'prog', p: 'En C mayor, ¿cuál es el vi?', a: 'Am', w: ['A', 'Em', 'Dm'], e: 'Grados menores en mayor: ii, iii, vi.' },
+  { t: 'prog', p: 'V → vi en lugar de V → I se llama…', a: 'Cadencia rota (engaño)', w: ['Cadencia plagal', 'Semicadencia', 'Modulación'] },
+  { t: 'prog', p: '¿Qué acorde es «el I triste»?', a: 'vi', w: ['IV', 'V', 'ii'], e: 'Comparte 2 notas con el I y es menor.' },
+  { t: 'prog', p: '¿Qué acordes «preparan» al V?', a: 'IV y ii', w: ['I y vi', 'iii y vii°', 'Solo el I'] },
+  { t: 'mel', p: 'En los tiempos fuertes conviene usar…', a: 'Notas del acorde', w: ['Notas fuera de la escala', 'Siempre la tónica', 'Silencios'], e: 'Así la melodía «encaja» con la armonía.' },
+  { t: 'mel', p: 'Una nota que une dos notas del acorde por grado conjunto es una…', a: 'Nota de paso', w: ['Apoyatura', 'Pedal', 'Bordadura'] },
+  { t: 'mel', p: 'Una nota fuera del acorde en tiempo fuerte que resuelve a una del acorde es una…', a: 'Apoyatura', w: ['Nota de paso', 'Bordadura', 'Tónica'] },
+  { t: 'mel', p: 'Sobre un acorde de G (G B D), ¿qué nota es del acorde?', a: 'B', w: ['C', 'F', 'A'] },
+  { t: 'mel', p: 'El clímax de una melodía suele estar…', a: 'Cerca del final de la frase o en el estribillo', w: ['En la primera nota', 'En todas partes por igual', 'En la intro'] },
+  { t: 'forma', p: '¿Qué sección contiene la idea central y el título?', a: 'Estribillo', w: ['Verso', 'Intro', 'Puente'] },
+  { t: 'forma', p: '¿Para qué sirve el puente?', a: 'Contraste: algo nuevo antes del último estribillo', w: ['Repetir el verso', 'Presentar a la banda', 'Bajar el volumen'] },
+  { t: 'forma', p: 'El pre-estribillo sirve para…', a: 'Generar tensión antes del estribillo', w: ['Terminar la canción', 'Cambiar de tonalidad siempre', 'Contar la historia'] },
+  { t: 'riff', p: 'Lo que más se recuerda de un riff suele ser…', a: 'Su ritmo', w: ['La marca de la guitarra', 'El volumen', 'La afinación'] },
+  { t: 'riff', p: 'En A, la secuencia de power chords I–♭III–IV es…', a: 'A5 – C5 – D5', w: ['A5 – C♯5 – D5', 'A5 – B5 – C5', 'A5 – D5 – E5'] },
+  { t: 'riff', p: 'Un patrón corto que se repite sin cambiar mientras el bajo se mueve es un…', a: 'Ostinato', w: ['Arpegio roto', 'Puente', 'Glissando'] },
+  { t: 'color', p: 'En C mayor, el iv prestado de la menor es…', a: 'Fm', w: ['F', 'Dm', 'F♯m'], e: 'Préstamo modal: tomar acordes de C menor.' },
+  { t: 'color', p: 'En C, el ♭VII es…', a: 'B♭', w: ['B', 'Bm', 'A♭'] },
+  { t: 'color', p: 'En C, la dominante secundaria que lleva a Am es…', a: 'E7', w: ['G7', 'A7', 'D7'], e: 'E7 es el V7 de A menor.' },
+  { t: 'color', p: 'Cambiar C por Am o F por Dm es sustituir por…', a: 'El relativo menor', w: ['El tritono', 'La dominante', 'El paralelo'] },
+  { t: 'clima', p: 'Para un sonido «mágico» o de asombro, probá…', a: 'I – II mayor (lidio)', w: ['I – V – I', 'Blues de 12 compases', 'ii – V – I'] },
+  { t: 'clima', p: 'La progresión épica de cine en menor es…', a: 'i – ♭VI – ♭III – ♭VII', w: ['I – IV – V – I', 'ii – V – I', 'I – vi – ii – V'] },
+  { t: 'clima', p: 'Acordes mayores a distancia de 3ª (C – A♭ – E) dan sensación de…', a: 'Misterio, asombro', w: ['Alegría simple', 'Blues', 'Final de canción'] },
+  { t: 'clima', p: 'En menor, usar el V mayor (E en A menor) aporta…', a: 'Drama y tensión fuerte', w: ['Calma', 'Sonido country', 'Nada distinto'] },
+];
+
 export const GEN = {
+  compQuiz({ topics } = {}) {
+    const bank = COMP_Q.filter((q) => !topics || topics.includes(q.t));
+    const q = rand(bank);
+    return { kind: 'choice', prompt: q.p, options: shuffle([q.a, ...q.w]), answer: q.a, explain: q.e };
+  },
   // ---------- Teoría ----------
   noteNames() {
     const i = Math.floor(Math.random() * 7);
@@ -245,6 +283,15 @@ export const LICKS = {
   boogieE: { name: 'Boogie shuffle en E', tab: [[6, 0], [5, 2], [5, 4], [5, 5], [5, 4], [5, 2]], tip: 'Tocalo con swing: largo-corto, largo-corto.' },
   deltaE: { name: 'Lick Delta descendente en E', tab: [[1, 3], [1, 0], [2, 3], [2, 0], [3, 2], [3, 0], [4, 2], [6, 0]], tip: 'Pentatónica menor de E en posición abierta. Probalo con pulgar en la 6ª al final.' },
   piedmontE: { name: 'Lick Piedmont (♭3→3) en E', tab: [[4, 0], [4, 2], [3, 0], [3, 1], [4, 2], [6, 0]], tip: 'El paso de G a G♯ (♭3 a 3) es el sonido blues por excelencia. Probalo con hammer-on.' },
+  bbBox: { name: 'Frase en la «caja de B.B.» (A)', tab: [[2, 10], [2, 12], [1, 10], [1, 12], [1, 10], [2, 12], [2, 10]], tip: 'A B D E D B A: tónica, 9ª y 4ª. Terminá con vibrato en la A.' },
+  bbAnswer: { name: 'Respuesta con la 6ª (A)', tab: [[1, 12], [1, 10], [2, 12], [3, 11], [2, 10]], tip: 'E D B F♯ A: la 6ª mayor (F♯) es dulce, muy B.B.' },
+  clapton: { name: 'Bajada por la caja 1 (A menor)', tab: [[1, 5], [1, 8], [2, 8], [2, 5], [3, 7], [3, 5], [4, 7], [4, 5]], tip: 'Probá un bend en la 3ª cuerda traste 7 (D → E).' },
+  gilmour: { name: 'Frase lenta en el traste 12 (A menor)', tab: [[3, 14], [2, 15], [1, 12], [2, 15], [3, 14], [3, 12], [4, 14]], tip: 'Tocalo lento; la D (2ª cuerda traste 15) podés hacerla con bend desde el 13.' },
+  page: { name: 'Riff grave en A', tab: [[6, 5], [6, 8], [5, 5], [5, 7], [6, 8], [6, 5]], tip: 'Riff de pentatónica menor en las cuerdas graves: repetilo como un loop.' },
+  mayer: { name: 'Frase de pentatónica mayor (E)', tab: [[3, 9], [2, 9], [1, 9], [2, 9], [3, 9], [3, 11]], tip: 'E G♯ C♯ G♯ E F♯: sonido dulce de la pentatónica mayor.' },
+  edge: { name: 'Arpegio en corcheas (D)', tab: [[3, 2], [2, 3], [1, 2], [2, 3], [3, 2], [2, 3], [1, 2], [2, 3]], tip: 'Con delay en corchea con puntillo se llena solo. Púa alternada, muy parejo.' },
+  claptonAc: { name: 'Groove de blues acústico en E', tab: [[6, 0], [2, 3], [4, 2], [1, 0], [6, 0], [3, 0], [4, 2], [2, 0]], tip: 'Pulgar constante en la 6ª, melodía arriba con la ♭7 (D) y la ♭3 (G).' },
+  mayerAc: { name: 'Arpegio con bajo que camina (G)', tab: [[6, 3], [4, 0], [3, 0], [2, 0], [5, 2], [4, 0], [3, 0], [1, 3]], tip: 'G con el bajo que baja a B (5ª cuerda traste 2): recurso de folk/pop acústico.' },
   turnE: { name: 'Turnaround en E', tab: [[1, 0], [3, 4], [1, 0], [3, 3], [1, 0], [3, 2], [1, 0], [3, 1], [4, 2], [5, 2]], tip: 'Línea cromática descendente en la 3ª cuerda contra la 1ª al aire; termina en B (V).' },
 };
 
@@ -260,5 +307,8 @@ export const PROGS = {
   aeolian: { name: 'i–♭VI–♭VII–i', minor: true, keys: ['A', 'D', 'C'], chords: [['P1', 'min'], ['m6', 'maj'], ['m7', 'maj'], ['P1', 'min']], tip: 'Cadencia «heroica»: ♭VI–♭VII–i.' },
   lydian: { name: 'Lidio: I–II', keys: ['C', 'D', 'F'], chords: [['P1', 'maj'], ['M2', 'maj'], ['P1', 'maj'], ['M2', 'maj']], tip: 'El II mayor trae la ♯4: sonido «mágico» o espacial de tantas bandas sonoras.' },
   mediant: { name: 'Mediantes cromáticas I–♭VI–I–III', keys: ['C', 'D', 'E'], chords: [['P1', 'maj'], ['m6', 'maj'], ['P1', 'maj'], ['M3', 'maj']], tip: 'Acordes mayores a distancia de tercera: asombro, misterio, épica.' },
+  borrow: { name: 'Préstamo modal I–IV–iv–I', keys: ['C', 'G', 'D'], chords: [['P1', 'maj'], ['P4', 'maj'], ['P4', 'min'], ['P1', 'maj']], tip: 'El iv menor viene de la tonalidad menor paralela: nostalgia instantánea.' },
+  flat7: { name: 'I–♭VII–IV–I', keys: ['C', 'G', 'D', 'A'], chords: [['P1', 'maj'], ['m7', 'maj'], ['P4', 'maj'], ['P1', 'maj']], tip: 'El ♭VII prestado: sonido rockero (mixolidio).' },
+  secdom: { name: 'I–V/vi–vi–IV', keys: ['C', 'G', 'D'], chords: [['P1', 'maj'], ['M3', 'dom7'], ['M6', 'min'], ['P4', 'maj']], tip: 'El III7 es dominante del vi: lo «empuja» con fuerza.' },
   minorV: { name: 'i–iv–♭VI–V (menor armónica)', minor: true, keys: ['A', 'D', 'E'], chords: [['P1', 'min'], ['P4', 'min'], ['m6', 'maj'], ['P5', 'maj']], tip: 'Dramático: el V mayor viene de la menor armónica.' },
 };

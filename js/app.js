@@ -119,6 +119,7 @@ import { state, save, level, levelRange, rank, recordLesson, resetAll, exportCod
     acustica: '<svg viewBox="0 0 40 40"><path d="M20 4v13" stroke="currentColor" stroke-width="3"/><path d="M14 17c-6 0-8 5-6 9-3 4 0 10 7 10h10c7 0 10-6 7-10 2-4 0-9-6-9z" fill="currentColor"/><circle cx="20" cy="26" r="3.5" fill="var(--card)"/></svg>',
     electrica: '<svg viewBox="0 0 40 40"><path d="M27 3l-4 14" stroke="currentColor" stroke-width="3"/><path d="M18 16c-4-1-9 2-8 7-4 3-3 12 5 13 6 1 11-3 11-8 3-2 3-7-1-9z" fill="currentColor"/><path d="M14 27h8M15 31h6" stroke="var(--card)" stroke-width="2"/></svg>',
     piano: '<svg viewBox="0 0 40 40"><rect x="4" y="8" width="32" height="24" rx="3" fill="currentColor"/><path d="M12 8v24M20 8v24M28 8v24" stroke="var(--card)" stroke-width="1.5"/><path d="M10 8h4v14h-4zM18 8h4v14h-4zM26 8h4v14h-4z" fill="var(--card)" opacity=".9"/></svg>',
+    composicion: '<svg viewBox="0 0 40 40"><path d="M8 32l4-1L32 11l-3-3L9 28z" fill="currentColor"/><path d="M26 11l3 3" stroke="var(--card)" stroke-width="2"/><path d="M6 36h28" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',
   }[id]);
 
   function heroPicture() {
