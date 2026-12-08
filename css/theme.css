@@ -219,3 +219,63 @@ select { border: 0; border-radius: 10px; background: var(--face); box-shadow: va
 .m-screen .m-bpm b { color: var(--screen-ink); }
 .tuner-main.in { background: var(--face) !important; }
 .settings input[type=range], .wx-lbl input[type=range] { height: 10px !important; padding: 0 !important; border: 0 !important; min-height: 0 !important; }
+
+/* ===== Editorial minimal (rutas, listas de lecciones, herramientas) ===== */
+.tracks, .tools { gap: 0 !important; border-top: 1px solid var(--ink); border-left: 1px solid color-mix(in srgb, var(--ink) 18%, transparent); }
+.track, .tool { border-radius: 0 !important; background: transparent !important; box-shadow: none !important; border: 0 !important; border-right: 1px solid color-mix(in srgb, var(--ink) 18%, transparent) !important; border-bottom: 1px solid color-mix(in srgb, var(--ink) 18%, transparent) !important; padding: 18px 20px 0 !important; display: flex !important; flex-direction: column; min-height: 250px; transition: background .18s, color .18s; transform: none !important; }
+.track::before, .card.track::after { display: none !important; }
+.tk-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: auto; }
+.tk-idx, .tk-meta, .lv, .th-row { font-family: 'Space Mono', monospace; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--mute); }
+.track .track-ico { width: 30px; height: 30px; border-radius: 0; background: none; color: var(--tc); margin: 0; }
+.track .track-ico svg { width: 28px; height: 28px; }
+.track h3 { font: 800 clamp(26px, 2.6vw, 34px)/1 Sora, sans-serif; letter-spacing: -.03em; margin: 40px 0 8px; }
+.track p { font-size: 14px; color: var(--mute); margin: 0 0 18px; max-width: 26ch; }
+.tk-foot { display: flex; justify-content: space-between; align-items: center; padding-bottom: 14px; }
+.tk-arrow { font: 400 26px Sora, sans-serif; color: var(--accent); transition: transform .18s; }
+.tk-bar { display: block; height: 3px; background: color-mix(in srgb, var(--ink) 10%, transparent); margin: 0 -20px; }
+.tk-bar i { display: block; height: 100%; background: var(--accent); }
+.track:hover, .tool:hover { background: var(--accent) !important; color: #fff; }
+.track:hover p, .track:hover .tk-idx, .track:hover .tk-meta, .track:hover .track-ico, .track:hover .tk-arrow, .tool:hover span { color: #fff !important; }
+.track:hover .tk-arrow { transform: translateX(6px); }
+.track:active { background: color-mix(in srgb, var(--accent) 85%, #000) !important; }
+.tool { min-height: 130px; padding-bottom: 18px !important; justify-content: flex-end; }
+.tool b { font: 800 22px Sora, sans-serif; letter-spacing: -.02em; }
+.tool b::after { content: ' →'; color: var(--accent); font-weight: 400; }
+.tool:hover b::after { color: #fff; }
+
+/* Cabecera de ruta */
+.track-head { border-bottom: 0 !important; }
+.th-row { display: flex; justify-content: space-between; border-top: 1px solid var(--ink); padding-top: 10px; margin-bottom: 26px; }
+.track-head h1 { font-size: clamp(44px, 7vw, 88px); letter-spacing: -.04em; margin-bottom: 6px; }
+.track-head .tk-bar { margin: 18px 0 0; height: 4px; }
+.back { font-family: 'Space Mono', monospace; text-transform: uppercase; font-size: 12px; letter-spacing: .06em; }
+
+/* Lista de lecciones: filas tipo índice */
+.lessons { display: block !important; border-top: 1px solid var(--ink); }
+.lessons li { border-bottom: 1px solid color-mix(in srgb, var(--ink) 15%, transparent); }
+.lesson { border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; display: grid !important; grid-template-columns: 56px 1fr auto auto 28px; gap: 18px; align-items: center; padding: 18px 8px !important; min-height: 0 !important; position: relative; transition: background .15s, padding .15s; }
+.lesson .num { width: auto !important; height: auto !important; background: none !important; border-radius: 0 !important; font: 400 13px 'Space Mono', monospace !important; color: var(--mute) !important; box-shadow: none !important; }
+.lesson .lt b { font: 700 clamp(17px, 1.6vw, 21px)/1.2 Sora, sans-serif; letter-spacing: -.01em; }
+.lesson .stars { display: flex; gap: 5px; }
+.lesson .stars i { width: 7px; height: 7px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 15%, transparent); }
+.lesson .stars i.on { background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+.lesson .go { color: var(--accent); font-size: 20px; opacity: 0; transition: opacity .15s, transform .15s; }
+.lesson::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--accent); transition: width .15s; }
+.lesson:hover { background: color-mix(in srgb, var(--accent) 7%, transparent) !important; padding-left: 18px !important; }
+.lesson:hover::before { width: 4px; }
+.lesson:hover .go { opacity: 1; transform: translateX(4px); }
+.lesson.done .num { color: var(--accent) !important; }
+.lesson.done .num::after { content: ' ✓'; }
+.lesson.exam .num { color: #fff !important; background: var(--accent) !important; padding: 2px 6px; justify-self: start; }
+@media (max-width: 700px) { .lesson { grid-template-columns: 40px 1fr auto; } .lesson .lv, .lesson .go { display: none; } }
+
+/* Índice de todas las lecciones */
+.al-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 28px; }
+.al-track h3 { color: var(--ink) !important; font: 700 12px 'Space Mono', monospace; text-transform: uppercase; letter-spacing: .08em; border-top: 1px solid var(--ink); padding-top: 10px; margin: 18px 0 4px; }
+.al-track h3::before { content: ''; display: inline-block; width: 8px; height: 8px; background: var(--tc); margin-right: 8px; }
+.al-list { display: block !important; }
+.al-list a { display: flex !important; gap: 10px; align-items: baseline; min-height: 0 !important; padding: 7px 0 !important; border: 0 !important; border-bottom: 1px solid color-mix(in srgb, var(--ink) 10%, transparent) !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; font-weight: 500; font-size: 14.5px; }
+.al-list span { width: auto !important; height: auto !important; background: none !important; font: 400 11.5px 'Space Mono', monospace !important; color: var(--mute); border-radius: 0 !important; }
+.al-list a:hover { color: var(--accent); }
+.al-list a.done span { color: var(--accent) !important; background: none !important; }
+@media (min-width: 1000px) { .tracks { grid-template-columns: repeat(5, 1fr) !important; } .track h3 { font-size: 28px; } }

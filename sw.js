@@ -1,7 +1,7 @@
 // Service worker: la app entera queda guardada para usarla sin internet.
 // Con internet: busca la versión nueva (red primero, con tiempo límite) y la guarda.
 // Sin internet: responde todo desde la copia guardada.
-const VERSION = '1.3';
+const VERSION = '1.4';
 const CACHE = 'musica-lab-' + VERSION;
 // FILES lo genera tools/sw-files.py (todos los archivos de la app).
 const FILES = ['./', 'index.html', 'manifest.json', 'css/style.css', 'css/theme.css', 'fonts/doto-0.woff2', 'fonts/fonts.css', 'fonts/inter-latin-ext.woff2', 'fonts/inter-latin.woff2', 'fonts/sora-latin-ext.woff2', 'fonts/sora-latin.woff2', 'fonts/spacemono-1.woff2', 'fonts/spacemono-2.woff2', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'js/app.js', 'js/audio.js', 'js/content/circle.js', 'js/content/composicion.js', 'js/content/estilos.js', 'js/content/extras.js', 'js/content/guitarra.js', 'js/content/helpers.js', 'js/content/index.js', 'js/content/piano.js', 'js/content/teoria.js', 'js/content/widgets.js', 'js/curriculum.js', 'js/exercises.js', 'js/guitar.js', 'js/gym.js', 'js/input.js', 'js/jam.js', 'js/metronome.js', 'js/music.js', 'js/offline.js', 'js/store.js', 'js/ui.js'];

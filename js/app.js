@@ -104,20 +104,22 @@ import { state, save, level, levelRange, rank, recordLesson, resetAll, exportCod
       </section>
       <section class="band">
         <h2>Rutas de estudio</h2>
-        <div class="tracks">${TRACKS.map((t) => { const p = trackProgress(t); return `
+        <div class="tracks">${TRACKS.map((t, ti) => { const p = trackProgress(t); return `
           <a class="track" href="#t-${t.id}" style="--tc:${t.color}">
-            <span class="track-ico">${trackIcon(t.id)}</span>
+            <span class="tk-top"><span class="tk-idx">${String(ti + 1).padStart(2, '0')}</span><span class="track-ico">${trackIcon(t.id)}</span></span>
             <h3>${t.name}</h3><p>${t.tag}</p>
-            <div class="bar"><i style="width:${p.pct}%"></i></div><small>${p.done}/${p.total} lecciones</small>
+            <span class="tk-foot"><span class="tk-meta">${p.done}/${p.total} lecciones</span><span class="tk-arrow">→</span></span>
+            <span class="tk-bar"><i style="width:${p.pct}%"></i></span>
           </a>`; }).join('')}</div>
       </section>
       <section class="band all-lessons">
         <h2>Ir directo a cualquier lección</h2>
         <p class="hint-txt">Todas están abiertas: no hace falta terminar las anteriores.</p>
-        ${TRACKS.map((t) => `<div class="al-track" style="--tc:${t.color}"><h3>${t.name}</h3><div class="al-list">${t.lessons.map((l, k) => `<a href="#l-${l.id}" class="${state.lessons[l.id]?.stars ? 'done' : ''}"><span>${l.exam ? '★' : k + 1}</span>${esc(l.title)}</a>`).join('')}</div></div>`).join('')}
+        <div class="al-grid">${TRACKS.map((t) => `<div class="al-track" style="--tc:${t.color}"><h3>${t.name}</h3><div class="al-list">${t.lessons.map((l, k) => `<a href="#l-${l.id}" class="${state.lessons[l.id]?.stars ? 'done' : ''}"><span>${l.exam ? 'EX' : String(k + 1).padStart(2, '0')}</span>${esc(l.title)}</a>`).join('')}</div></div>`).join('')}</div>
       </section>
       <section class="band tools">
         <a class="tool" href="#gimnasio"><b>Gimnasio</b><span>Ejercicios táctiles de piano, mástil, teoría y oído. Sin internet.</span></a>
+        <a class="tool" href="#metronomo"><b>Metrónomo</b><span>Compases, subdivisiones, entrenador de velocidad</span></a>
         <a class="tool" href="#afinador"><b>Afinador</b><span>Cromático + reconocedor de acordes</span></a>
         <a class="tool" href="#diccionario"><b>Diccionario</b><span>Acordes y escalas en piano, mástil y tablatura</span></a>
       </section>
@@ -159,14 +161,17 @@ import { state, save, level, levelRange, rank, recordLesson, resetAll, exportCod
     view.innerHTML = `
       <section class="band track-head" style="--tc:${t.color}">
         <a class="back" href="#inicio">← Inicio</a>
+        <div class="th-row"><span class="tk-idx">${String(TRACKS.indexOf(t) + 1).padStart(2, '0')} / ${String(TRACKS.length).padStart(2, '0')}</span><span class="tk-meta">${p.done}/${p.total} completas · ${p.pct}%</span></div>
         <h1>${t.name}</h1><p class="lead">${t.tag}</p>
-        <div class="bar"><i style="width:${p.pct}%"></i></div><small>${p.done} de ${p.total} lecciones con al menos una estrella</small>
+        <span class="tk-bar"><i style="width:${p.pct}%"></i></span>
       </section>
       <section class="band"><ol class="lessons" style="--tc:${t.color}">${t.lessons.map((l, i) => { const s = state.lessons[l.id]; return `
         <li><a href="#l-${l.id}" class="lesson ${l.exam ? 'exam' : ''} ${s?.stars ? 'done' : ''}">
-          <span class="num">${l.exam ? '★' : i + 1}</span>
-          <span class="lt"><b>${esc(l.title)}</b><small>${esc(l.level)}${l.play ? ' · tocando' : ''}</small></span>
-          <span class="stars" aria-label="${s?.stars || 0} estrellas">${starStr(s?.stars)}</span>
+          <span class="num">${l.exam ? 'EX' : String(i + 1).padStart(2, '0')}</span>
+          <span class="lt"><b>${esc(l.title)}</b></span>
+          <span class="lv">${esc(l.level)}${l.play ? ' · tocando' : ''}</span>
+          <span class="stars" aria-label="${s?.stars || 0} estrellas">${[1, 2, 3].map((k) => `<i class="${k <= (s?.stars || 0) ? 'on' : ''}"></i>`).join('')}</span>
+          <span class="go">→</span>
         </a></li>`; }).join('')}</ol></section>`;
   }
 
