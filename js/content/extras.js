@@ -60,6 +60,8 @@ export const EXTRAS = {
   g11: { why: ['Solos melódicos y emotivos sin tocar rápido.', 'Usar delay y reverb como parte de la frase.'], widget: w('tab', { licks: 'gilmour', bpm: '60' }) },
   g12: { why: ['Crear riffs propios: la base de una canción de rock.', 'Ritmo y peso en las cuerdas graves.'], widget: w('tab', { licks: 'page', bpm: '92' }) },
   g13: { why: ['Solos dulces sobre acordes mayores, más allá del blues menor.', 'Dobles cuerdas para adornar canciones.'], widget: w('tab', { licks: 'mayer', bpm: '76' }) },
+  g15: { why: ['Improvisar sobre baladas, bossa y soul siguiendo los acordes, no una sola escala.', 'Sonar «a los cambios» apuntando a la 3ª y la 7ª.', 'Entender las progresiones con séptimas del rock argentino melódico.'], widget: w('explorer', { mode: 'chord', types: 'm7,dom7,maj7', roots: 'D,G,C', view: 'guitar' }) },
+  g16: { why: ['Saber qué escala usar en cada acorde de una canción.', 'Darle color a propósito con la nota característica de cada modo.'], widget: w('explorer', { mode: 'scale', types: 'dorian,mixolydian,lydian,locrian,major', root: 'D', drone: '1', view: 'guitar' }) },
   g14: { why: ['Texturas grandes con partes simples.', 'Usar el delay en tempo, una herramienta de todo el rock moderno.'], widget: w('tab', { licks: 'edge', bpm: '124' }) },
   c1: { why: ['Convertir una idea de 3 notas en una melodía entera.', 'Entender por qué las melodías que recordás son tan simples.'], widget: w('melody', { prog: 'pop' }) },
   c2: { why: ['Armar progresiones que suenen «bien» sin adivinar.', 'Elegir el clima (alegre, triste) con el orden de los acordes.'], widget: w('builder') },
@@ -87,6 +89,8 @@ export const EXTRAS = {
     widget: w('prog', { progs: 'cadence', instrument: 'piano' }) },
   p9: { why: ['Acompañar canciones de rock nacional y pop en el piano.', 'Entender cómo se arman esas baladas para componer las tuyas.'],
     widget: w('prog', { progs: 'pop,balada,vi,jazzy', instrument: 'piano' }) },
+  p11: { why: ['Acompañar cualquier canción con los acordes del cancionero.', 'Tocar con otros músicos marcando el pulso y el bajo.'] },
+  p12: { why: ['Que el acompañamiento suene profesional y no a «acordes sueltos».', 'Tocar baladas de rock nacional con bajos que caminan.'], widget: w('harmony') },
   p10: { why: ['Crear climas: épica, misterio, magia, drama.', 'Componer o improvisar música para videos o proyectos propios.'],
     widget: w('prog', { progs: 'epic,aeolian,lydian,mediant,minorV', instrument: 'piano' }) },
 };

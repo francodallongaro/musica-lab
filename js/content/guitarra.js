@@ -206,5 +206,38 @@ ${FB('A', 'melodic')}
 ${P(S('A2', 'melodic'), '▶ A menor melódica')}
 ${table(['Escala', 'Usala sobre', 'Sonido'], [['Menor armónica', 'Im(maj7), V7 en menor', 'neoclásico, dramático'], ['Frigio dominante', 'V7 en menor (B7 en Em)', 'flamenco, metal'], ['Menor melódica', 'm6, m(maj7)', 'jazz, sofisticado']])}`,
 
+  g15: () => `
+<h3>La progresión más importante del jazz (y del pop con séptimas)</h3>
+<p><b>ii–V–I</b> son los grados 2, 5 y 1 de una tonalidad mayor, con séptimas. En C: <b>Dm7 → G7 → Cmaj7</b>. El ii prepara, el V crea tensión (tiene el tritono B–F) y el I resuelve. Está en baladas, bossa, soul, Fito Páez y Spinetta.</p>
+${PP([V('D3', 'm7'), V('G2', 'dom7'), V('C3', 'maj7'), V('C3', 'maj7')], '▶ Escuchar Dm7 – G7 – Cmaj7')}
+${CD([['D', 'm7', 1], ['G', 'dom7', 1], ['C', 'maj7', 1]])}
+<h3>Notas guía: la 3ª y la 7ª de cada acorde</h3>
+<p>Para que un solo «dibuje» los cambios, apuntá a las <b>notas guía</b>: la 3ª y la 7ª. Son las que dicen si el acorde es mayor, menor o dominante. Y se mueven <b>medio tono o nada</b> de un acorde al siguiente:</p>
+${table(['Acorde', 'Notas', '3ª', '7ª'], [['Dm7', 'D F A C', 'F', 'C'], ['G7', 'G B D F', 'B', 'F'], ['Cmaj7', 'C E G B', 'E', 'B']])}
+<p>La línea guía en las cuerdas 3 y 2: C→B→B y F→F→E. Con solo dos dedos ya suena a jazz.</p>
+${T([[[3, 5], [2, 6]], [[3, 4], [2, 6]], [[3, 4], [2, 5]]], { labels: ['Dm7', 'G7', 'Cmaj7'], title: 'Notas guía (3ª y 7ª)' })}
+${PT([[[3, 5], [2, 6]], [[3, 4], [2, 6]], [[3, 4], [2, 5]]], '▶ Escuchar la línea guía')}
+<h3>Arpegios en una zona del mástil</h3>
+<p>Tocá los tres arpegios sin mover la mano (traste 7–10): Dm7 desde la 5ª cuerda traste 5, G7 desde la 6ª traste 3, Cmaj7 desde la 5ª traste 3. Después mezclalos en corcheas cambiando justo cuando cambia el acorde.</p>
+${FB('C', 'major', { frets: 12 })}
+<p class="hint-txt">Toda la progresión usa las notas de C mayor: lo que cambia es <b>a qué nota apuntás</b> en cada acorde.</p>
+<h3>En menor: iiø–V7–i</h3>
+<p>En A menor: <b>Bm7♭5 → E7 → Am</b>. El E7 lleva G♯ (de la menor armónica): esa es la nota guía que resuelve en A.</p>
+${PP([V('B2', 'm7b5'), V('E2', 'dom7'), V('A2', 'min'), V('A2', 'min')], '▶ Escuchar Bm7♭5 – E7 – Am')}
+${box('Cómo practicar', steps(['Tocá solo las notas guía en blancas sobre la base <a href="#canciones-domingo">Domingo lento</a> (Tocar › Canciones).', 'Agregá una nota de paso antes de cada nota guía (medio tono abajo).', 'Improvisá en corcheas y llegá a la 3ª del acorde en el tiempo 1 de cada compás.', 'Grabate en Tocar › Bases (estilo Groove suave maj7) y mirá el porcentaje de «notas del acorde en el tiempo 1».']))}`,
+
+  g16: () => `
+<h3>Un modo para cada acorde</h3>
+<p>Sobre una progresión que no se queda en una sola tonalidad, pensá <b>acorde por acorde</b>: cada tipo de acorde tiene una escala que «le queda bien» porque contiene sus notas y su color.</p>
+${table(['Acorde', 'Modo o escala', 'Nota de color', 'Sonido'], [['maj7', 'Jónico (mayor) o lidio', '7 · ♯4 en lidio', 'luminoso, abierto'], ['m7', 'Dórico', '6 mayor', 'menor con luz (funk, Santana)'], ['7', 'Mixolidio (+ ♭3 de blues)', '♭7', 'rock, blues, funk'], ['m7 (vi o iii)', 'Eólico / frigio', '♭6 · ♭2', 'triste, oscuro'], ['m7♭5', 'Locrio', '♭5', 'tensión que va a un V'], ['7 que va a menor', 'Frigio dominante', '♭2 y 3', 'flamenco, dramático']])}
+<h3>Mismas notas, distinto centro</h3>
+<p>En un ii–V–I en C, <b>D dórico, G mixolidio y C jónico son las mismas 7 notas</b>. Lo que cambia es dónde descansás. Si suena «perdido», apuntá a la 3ª de cada acorde.</p>
+${FB('D', 'dorian', { frets: 12 })}
+${FB('G', 'mixolydian', { frets: 12 })}
+<h3>Cuando sí cambian las notas</h3>
+<p>Si la canción va de <b>Am7 a D7</b> (vamp dórico) usás A dórico: el D7 tiene el F♯ que es la 6ª de A. Si va de <b>C a B♭</b> (I–♭VII), sobre el B♭ cambiá la B por B♭ (mixolidio de C). Escuchá esa nota que cambia y tocala a propósito.</p>
+${P(S('A2', 'dorian'), '▶ A dórico')} ${P(S('G2', 'mixolydian'), '▶ G mixolidio')} ${P(S('F2', 'lydian'), '▶ F lidio')}
+${box('Cómo practicar', steps(['Poné la base <a href="#jam-dorian">Funk dórico</a> y tocá A dórico apuntando a la F♯ (la 6ª).', 'En <a href="#canciones-medianoche">Vamp de medianoche</a>, cambiá a B♭ lidio en el puente (B♭maj7 → la E natural es el color).', 'Repetí cada modo en dos posiciones del mástil.']))}`,
+
   g8: () => `<p>Mezcla del módulo: notas en el mástil, escalas y modos, arpegios y acordes. Aprobás con <b>80%</b>. Sin pistas, mejor puntaje.</p>`,
 };

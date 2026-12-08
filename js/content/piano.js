@@ -123,5 +123,28 @@ ${table(['Recurso', 'En A / C', 'Sensación', 'Escuchar'], [
 ${P([45, 52, 57, 60, 64, 60, 57, 52, 45, 52, 57, 60, 64, 60, 57, 52], '▶ Ostinato en Am')}
 ${box('Cómo practicar', steps(['Elegí una progresión de la tabla y tocala con octavas en la izquierda.', 'Arriba, primero acordes cerrados; después abiertos.', 'Agregá un ostinato de corcheas con la derecha y cambiá solo el bajo.']))}`,
 
+  p11: () => `
+<h3>Piano acompañante: la mano izquierda manda</h3>
+<p>Para acompañar canciones no hace falta tocar mucho: <b>la izquierda marca el bajo y el pulso</b> y la derecha sostiene el acorde. Cinco patrones de izquierda cubren casi todo el pop, el rock y las baladas (en C, desde C2):</p>
+${table(['Patrón', 'Notas', 'Estilo', ''], [['Redonda', 'C (1 vez por compás)', 'baladas lentas, cine', P([36], '▶')], ['Octavas', 'C – C (negras)', 'pop, rock', P([36, 48, 36, 48], '▶')], ['1 – 5 – 8', 'C G C G', 'balada, rock nacional', P([36, 43, 48, 43], '▶')], ['1 – 5 – 10', 'C G E G (abierto)', 'balada de piano', P([36, 43, 52, 43], '▶')], ['Bajo + acorde', 'C | acorde | G | acorde', 'country, tango, stride', P([36, 52, 43, 52], '▶')]])}
+${kb(['C2', 'G2', 'C3', 'E3'], ['1', '5', '8', '10'])}
+<h3>La derecha: acordes cerrados en el centro</h3>
+<p>Ubicá la derecha entre C4 y C5 y tocá el acorde en <b>negras</b> o en el ritmo <b>corchea-corchea-negra</b>. Cuando el acorde cambia, la izquierda se mueve y la derecha <b>se queda lo más quieta posible</b> (lección siguiente).</p>
+${box('Cómo practicar', steps(['Elegí un patrón y tocalo sobre C – G – Am – F, 1 compás cada uno.', 'Metrónomo a 70; subí 5 bpm cuando salga 3 veces seguidas sin parar.', 'Probalo con la base de <a href="#canciones-ruta40">Ruta 40</a> (Tocar › Canciones).']))}`,
+
+  p12: () => `
+<h3>Voicings que se mueven poco</h3>
+<p>El secreto de un acompañamiento prolijo es la <b>conducción de voces</b>: pasar de un acorde al siguiente moviendo cada dedo lo mínimo, usando inversiones. Compará:</p>
+${PP([V('C4', 'maj'), V('G4', 'maj'), V('A4', 'min'), V('F4', 'maj')], '▶ Todo en posición fundamental (salta)')}
+${PP([[60, 64, 67], [59, 62, 67], [60, 64, 69], [60, 65, 69]], '▶ Con inversiones (suave)')}
+${table(['Acorde', 'Voicing', 'Qué se mueve'], [['C', 'C4 E4 G4', '—'], ['G/B', 'B3 D4 G4', 'C→B, E→D'], ['Am', 'C4 E4 A4', 'B→C, D→E, G→A'], ['F', 'C4 F4 A4', 'E→F']])}
+${kb(['B3', 'D4', 'G4'], ['B', 'D', 'G'])}
+<h3>Ritmos de la derecha</h3>
+${table(['Ritmo', 'Cómo', 'Para'], [['Negras', '1 2 3 4', 'empezar, baladas'], ['Corchea-corchea-negra', '1 y 2 · 3 y 4', 'pop'], ['Síncopa', '1 · y(2) · 3 · y(4)', 'pop-rock, Fito Páez'], ['Arpegio', '1 5 8 10 en corcheas', 'baladas y cine']])}
+<h3>Bajo que camina con acordes invertidos</h3>
+<p>El recurso de las baladas de rock nacional: la derecha casi no cambia y <b>el bajo baja por grados</b>: C – G/B – Am – C/G – F – C/E – Dm – G.</p>
+${PP([[48, 60, 64, 67], [47, 59, 62, 67], [45, 60, 64, 69], [43, 60, 64, 67], [41, 60, 65, 69], [40, 60, 64, 67], [38, 62, 65, 69], [43, 59, 62, 67]], '▶ Escuchar el bajo descendente')}
+${box('Cómo practicar', steps(['Tocá la progresión con inversiones sin mirar: buscá las notas comunes.', 'Agregá la izquierda en 1–5–8.', 'Acompañá <a href="#canciones-luces">Luces de ciudad</a> y <a href="#canciones-ruta40">Ruta 40</a> con la base sonando.']))}`,
+
   p8: () => `<p>Mezcla del módulo: notas, escalas, tríadas y progresiones. Aprobás con <b>80%</b>.</p>`,
 };
