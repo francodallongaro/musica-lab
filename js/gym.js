@@ -5,7 +5,7 @@ import { playMidi, audioCtx } from './audio.js';
 import { keyboard, fretboard, esc } from './ui.js';
 import { GEN, LICKS, PROGS } from './exercises.js';
 import { tab, chordDiagram, allVoicings } from './guitar.js';
-import { state, save, touchStreak } from './store.js';
+import { state, save, touchStreak, srsUpdate, dueDrills, markDaily } from './store.js';
 import { onInput, held, midiState } from './input.js';
 let unsubInput = null;
 const dropInput = () => { if (unsubInput) unsubInput(); unsubInput = null; };
@@ -210,12 +210,21 @@ export const DRILLS = [
   { g: 'Oído (con auriculares)', id: 'eDegree', name: 'Grados de oído', d: 'Qué nota es dentro de la tonalidad' },
   { g: 'Oído (con auriculares)', id: 'eModes', name: 'Modos de oído', d: 'El color de cada modo' },
   { g: 'Mezcla', id: 'mix', name: 'Mezcla para el vuelo', d: 'Un poco de todo, 15 preguntas' },
+  { g: 'Mezcla', id: 'repaso', name: 'Repaso del día', d: 'Lo que fallaste, para que no se olvide' },
 ];
+const leafQ = (id, lv) => { const q = G[id] ? G[id](lv) : rand(THEORY[id])(); q._d = id; q._lv = lv; return q; };
+let reviewPool = [];
 const makeQ = (id, lv) => {
-  if (id === 'mix') return makeQ(rand(DRILLS.filter((d) => d.id !== 'mix' && !d.id.startsWith('e'))).id, lv);
-  if (G[id]) return G[id](lv);
-  return rand(THEORY[id])();
+  if (id === 'mix') return leafQ(rand(DRILLS.filter((d) => d.id !== 'mix' && d.id !== 'repaso' && !d.id.startsWith('e'))).id, lv);
+  if (id === 'repaso') {
+    if (!reviewPool.length) return makeQ('mix', lv);
+    const k = rand(reviewPool).split(':'); return leafQ(k[0], +k[1]);
+  }
+  return leafQ(id, lv);
 };
+// Temas para repasar hoy (los más fallados pesan más).
+export const reviewTopics = () => dueDrills().filter(([k]) => DRILLS.some((d) => d.id === k.split(':')[0]));
+const drillName = (k) => DRILLS.find((d) => d.id === k.split(':')[0])?.name || k;
 
 // ---------- Vista ----------
 export function gymView(view, preset = {}) {
@@ -229,7 +238,7 @@ export function gymView(view, preset = {}) {
       <h1>Practicar</h1>
       <p class="lead">Ejercicios cortos para practicar sin instrumento: tocás en la pantalla y la app te corrige. Funcionan sin internet.</p>
       <div class="gym-top">
-        <a class="card quick-card gym-mix" href="#gimnasio-mix"><b>Mezcla rápida</b><span>15 preguntas de todo un poco · 5 minutos</span><i>→</i></a>
+        ${reviewTopics().length ? `<a class="card quick-card gym-mix" href="#gimnasio-repaso"><b>Repaso del día</b><span>${reviewTopics().length} temas que fallaste · 5 minutos</span><i>→</i></a>` : `<a class="card quick-card gym-mix" href="#gimnasio-mix"><b>Mezcla rápida</b><span>15 preguntas de todo un poco · 5 minutos</span><i>→</i></a>`}
         <div class="field"><span class="eyebrow">Dificultad de los ejercicios</span><div class="segmented gym-lv">${LV.map((l, i) => `<button data-lv="${i}" class="${i === lv ? 'on' : ''}">${l}</button>`).join('')}</div></div>
       </div>
       ${groups.filter((g) => g !== 'Mezcla').map((g, gi) => `<details class="disclosure gym-sec" ${gi < 2 ? 'open' : ''}><summary>${g} <small>${DRILLS.filter((d) => d.g === g).length}</small></summary><div class="gym-grid" data-g="${gi}">${DRILLS.filter((d) => d.g === g).map((d) => { const r = state.gym[d.id + ':' + lv]; return `<a class="gym-card" href="#gimnasio-${d.id}"><i class="gc-ico">${ICO[d.g]}</i><b>${d.name}</b><span>${d.d}</span>${r ? `<small>Mejor: ${Math.round(r.best * 100)}%</small><span class="mini-bar"><i style="width:${Math.round(r.best * 100)}%"></i></span>` : ''}</a>`; }).join('')}</div></details>`).join('')}
@@ -239,29 +248,37 @@ export function gymView(view, preset = {}) {
 
   const session = (id) => {
     const D = DRILLS.find((d) => d.id === id);
-    const total = id === 'mix' ? 15 : 10;
-    let i = 0, score = 0, streak = 0, best = 0;
+    if (id === 'repaso') reviewPool = reviewTopics().flatMap(([k, v]) => Array(1 + Math.min(4, v.miss || 0)).fill(k));
+    const total = id === 'mix' || id === 'repaso' ? 15 : 10;
+    let i = 0, score = 0, streak = 0, best = 0, curQ = null;
+    const per = {};
     const next = () => {
       if (!alive) return;
       if (i >= total) return finish();
       i++;
-      ask(makeQ(id, lv));
+      curQ = makeQ(id, lv);
+      ask(curQ);
     };
     const finish = () => {
       const pct = score / total; const key = id + ':' + lv; const prev = state.gym[key] || { best: 0, plays: 0 };
       state.gym[key] = { best: Math.max(prev.best, pct), plays: prev.plays + 1 };
+      for (const [k, r] of Object.entries(per)) srsUpdate(k, r.ok, r.n);
+      if (id === 'mix' || id === 'repaso') markDaily('review');
+      const weak = Object.entries(per).filter(([, r]) => r.ok < r.n).map(([k]) => drillName(k));
       state.xp += Math.round(pct * 20 * (lv + 1)); touchStreak(); save();
       view.innerHTML = `<section class="band gym"><div class="card q result">
         <h2>${D.name} · ${LV[lv]}</h2>
         <div class="big-score">${Math.round(pct * 100)}%</div>
         <p>${pct >= 0.9 ? '¡Excelente! Probá el nivel siguiente.' : pct >= 0.7 ? 'Muy bien. Una vuelta más y lo dominás.' : 'Repetilo: la repetición es lo que fija estas cosas.'} Mejor racha: ${best}.</p>
-        <div class="row"><a class="btn primary" href="#gimnasio-${id}" id="again">Otra vez</a><a class="btn" href="#gimnasio">Volver al gimnasio</a></div>
+        ${weak.length ? `<p class="hint-txt">Vuelven en tu repaso: ${weak.map(esc).join(', ')}.</p>` : ''}
+        <div class="row"><a class="btn primary" href="#gimnasio-${id}" id="again">Otra vez</a><a class="btn" href="#inicio">Plan de hoy</a></div>
       </div></section>`;
       view.querySelector('#again').onclick = (e) => { e.preventDefault(); session(id); };
     };
     const header = () => `<div class="q-top"><span>${i} / ${total}</span><div class="bar"><i style="width:${((i - 1) / total) * 100}%"></i></div><div class="gym-hud"><span>Puntos: ${Math.round(score * 100)}</span><span class="dots">x${Math.max(1, streak)} ${[0, 1, 2, 3].map((k) => `<i class="${k < streak % 5 || streak >= 4 ? 'on' : ''}"></i>`).join('')}</span></div><a class="link" href="#gimnasio">Salir</a></div>`;
     const result = (pts, explain, extra = '') => {
       score += pts; streak = pts >= 1 ? streak + 1 : 0; best = Math.max(best, streak);
+      if (curQ) { const k = curQ._d + ':' + curQ._lv; const r = per[k] || (per[k] = { ok: 0, n: 0 }); r.n++; if (pts >= 1) r.ok++; }
       const ok = pts >= 1;
       view.querySelector('#fb').innerHTML = `<div class="fb ${ok ? 'ok' : pts > 0 ? 'mid' : 'bad'}"><b>${ok ? rand(['¡Correcto!', '¡Bien!', '¡Exacto!']) : pts > 0 ? 'Casi' : 'No era'}</b>${explain ? `<span>${explain}</span>` : ''}</div>
         <div class="row">${extra}<button class="btn primary" id="nextBtn">${i >= total ? 'Ver resultado' : 'Siguiente →'}</button></div>`;

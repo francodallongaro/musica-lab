@@ -1,6 +1,6 @@
 import { setNotation, pcName, midiName, N, name, SCALES, CHORDS, scaleNotes, chordNotes, chordName, pc, IV, TUNINGS, COMMON_ROOTS, rand } from './music.js';
 import { initOffline } from './offline.js';
-import { gymView } from './gym.js';
+import { gymView, reviewTopics } from './gym.js';
 import { metroView, met } from './metronome.js';
 import { mic, playMidi, audioCtx, chordMatch, detectChord } from './audio.js';
 import { onInput, held, initMidi, midiState } from './input.js';
@@ -10,7 +10,7 @@ import { GEN } from './exercises.js';
 import { TRACKS, LESSONS } from './curriculum.js';
 import { mountWidgets } from './content/widgets.js';
 import { jamView } from './jam.js';
-import { state, save, level, levelRange, rank, recordLesson, resetAll, exportCode, importCode } from './store.js';
+import { state, save, level, levelRange, rank, recordLesson, resetAll, exportCode, importCode, daily, dueLessons, today } from './store.js';
 
 {
   setNotation(state.settings.notation);
@@ -105,19 +105,29 @@ import { state, save, level, levelRange, rank, recordLesson, resetAll, exportCod
     const cont = nextLesson(t);
     const started = state.history.length > 0;
     const k = t.lessons.indexOf(cont);
-    const tp = trackProgress(t);
+    const d = daily();
+    const topics = reviewTopics(); const dl = dueLessons();
+    const rv = topics.length ? { href: '#gimnasio-repaso', title: 'Repaso del día', sub: `${topics.length} ${topics.length === 1 ? 'tema' : 'temas'} que fallaste`, done: d.review }
+      : dl.length ? { href: '#l-' + dl[0][0], title: 'Repaso: ' + (LESSONS[dl[0][0]]?.title || ''), sub: 'Una lección para no olvidarla', done: d.review || state.lessons[dl[0][0]].last === today() }
+      : { href: '#gimnasio-mix', title: 'Mezcla rápida', sub: '15 preguntas de todo un poco', done: d.review };
+    const plan = [
+      { ...rv, label: 'Repasar', min: 5 },
+      { href: '#l-' + cont.id, title: cont.title, sub: `${t.name} · lección ${k + 1}`, done: d.lesson, label: 'Aprender', min: 8 },
+      { href: '#jam', title: 'Tocar con una base', sub: `${Math.min(5, Math.floor((d.play || 0) / 60))} de 5 min`, done: (d.play || 0) >= 240, label: 'Tocar', min: 5 },
+    ];
+    const cur = plan.find((x) => !x.done);
     view.innerHTML = `
       <section class="band home">
-        <div class="card continue" style="--tc:${t.color}">
+        <div class="card continue plan" style="--tc:${t.color}">
           <div class="screen cont-screen">
-            <div class="cont-top"><span class="eyebrow">${started ? 'Seguí donde quedaste' : 'Empezá por acá'}</span><span class="eyebrow">${t.name} · ${tp.done}/${tp.total}</span></div>
-            <h1>${esc(cont.title)}</h1>
-            <p class="cont-sub">${cont.exam ? 'Examen de la ruta' : `Lección ${k + 1} de ${t.lessons.length}`} · ${LV(cont)}</p>
-            ${segBar(t)}
+            <div class="cont-top"><span class="eyebrow">Plan de hoy · 18 min</span><span class="eyebrow">${plan.filter((x) => x.done).length}/3${state.streak.count > 0 ? ` · 🔥 ${state.streak.count}` : ''}</span></div>
+            <h1>${cur ? esc(cur.title) : '¡Listo por hoy!'}</h1>
+            <p class="cont-sub">${cur ? `Paso ${plan.indexOf(cur) + 1} · ${esc(cur.sub)}` : 'Mañana vuelven los temas que fallaste'}</p>
+            <div class="seg-bar">${plan.map((x) => `<i class="${x.done ? 'on' : ''}"></i>`).join('')}</div>
           </div>
           <div class="cont-actions">
-            <a class="btn primary lg" href="#l-${cont.id}">${started ? 'Seguir' : 'Empezar'} →</a>
-            <div class="cont-stats"><span><b>Nivel ${level()}</b> ${rank()}</span><div class="bar"><i style="width:${pct}%"></i></div><small>${state.xp} XP · ${hi - state.xp} para el nivel ${level() + 1}</small>${state.streak.count > 0 ? `<span class="streak-chip">🔥 ${state.streak.count} ${state.streak.count === 1 ? 'día' : 'días'}</span>` : ''}</div>
+            <ol class="plan-steps">${plan.map((x, n) => `<li class="${x.done ? 'done' : x === cur ? 'now' : ''}"><a href="${x.href}"><span class="ps-n">${x.done ? '✓' : n + 1}</span><span><b>${x.label}</b><small>${esc(x.sub)} · ${x.min} min</small></span></a></li>`).join('')}</ol>
+            ${cur ? `<a class="btn primary lg" href="${cur.href}">${started ? 'Seguir' : 'Empezar'} →</a>` : `<a class="btn lg" href="#l-${cont.id}">Seguir con ${esc(t.name)} →</a>`}
           </div>
         </div>
       </section>

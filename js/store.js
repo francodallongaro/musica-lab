@@ -1,6 +1,6 @@
 // Progreso guardado en localStorage.
 const KEY = 'musica-lab-v1';
-const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+export const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
 const DEFAULT = { xp: 0, lessons: {}, streak: { last: null, count: 0 }, history: [], settings: { notation: 'us', a4: 440, gate: 0.008, deviceId: '', tuning: 'standard' } };
 
@@ -29,7 +29,9 @@ export function touchStreak() {
 export function recordLesson(id, score, xpGain) {
   const prev = state.lessons[id] || { best: 0, plays: 0 };
   const stars = score >= 0.95 ? 3 : score >= 0.8 ? 2 : score >= 0.5 ? 1 : 0;
-  state.lessons[id] = { best: Math.max(prev.best, score), stars: Math.max(prev.stars || 0, stars), plays: prev.plays + 1, last: today() };
+  const box = score >= 0.8 ? Math.min((prev.box ?? -1) + 1, SRS_DAYS.length - 1) : 0;
+  state.lessons[id] = { best: Math.max(prev.best, score), stars: Math.max(prev.stars || 0, stars), plays: prev.plays + 1, last: today(), box, due: addDays(score >= 0.8 ? SRS_DAYS[box] : 1) };
+  markDaily('lesson');
   state.xp += xpGain;
   touchStreak();
   state.history.unshift({ id, score: Math.round(score * 100), date: today() });
@@ -42,7 +44,7 @@ export function resetAll() { localStorage.removeItem(KEY); location.reload(); }
 
 // ---------- Sincronización por código (copiar / pegar entre apps) ----------
 export function exportCode() {
-  const data = { v: 1, xp: state.xp, lessons: state.lessons, streak: state.streak, history: state.history, gym: state.gym || {} };
+  const data = { v: 1, xp: state.xp, lessons: state.lessons, streak: state.streak, history: state.history, gym: state.gym || {}, srs: state.srs || {} };
   return 'ML1:' + btoa(unescape(encodeURIComponent(JSON.stringify(data))));
 }
 export function importCode(code) {
@@ -56,6 +58,8 @@ export function importCode(code) {
   }
   state.gym = state.gym || {};
   for (const [k, g] of Object.entries(d.gym || {})) { const a = state.gym[k]; state.gym[k] = a ? { best: Math.max(a.best, g.best || 0), plays: Math.max(a.plays, g.plays || 0) } : g; }
+  state.srs = state.srs || {};
+  for (const [k, g] of Object.entries(d.srs || {})) { const a = state.srs[k]; if (!a || (g.last || '') > (a.last || '')) state.srs[k] = g; }
   if (d.streak && (d.streak.last || '') > (state.streak.last || '')) state.streak = d.streak;
   else if (d.streak && d.streak.last === state.streak.last) state.streak.count = Math.max(state.streak.count, d.streak.count);
   const seen = new Set();
@@ -66,3 +70,20 @@ export function importCode(code) {
   save();
   return Object.keys(d.lessons || {}).length;
 }
+
+// ---------- Repaso espaciado (cajas de Leitner) y plan del día ----------
+export const SRS_DAYS = [1, 2, 4, 7, 15, 30];
+export const addDays = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+// Resultado de un tema del gimnasio (clave "ejercicio:nivel"), ok/n preguntas bien.
+export function srsUpdate(key, ok, n) {
+  state.srs = state.srs || {};
+  const prev = state.srs[key] || { box: -1, miss: 0 };
+  const pct = n ? ok / n : 0;
+  const miss = Math.max(0, (prev.miss || 0) + (n - ok) - ok);
+  const box = pct >= 0.8 ? Math.min(prev.box + 1, SRS_DAYS.length - 1) : 0;
+  state.srs[key] = { box, miss, due: pct >= 0.8 && !miss ? addDays(SRS_DAYS[box]) : today(), last: today() };
+}
+export const dueDrills = () => Object.entries(state.srs || {}).filter(([, v]) => v.due <= today()).sort((a, b) => (b[1].miss || 0) - (a[1].miss || 0) || a[1].due.localeCompare(b[1].due));
+export const dueLessons = () => Object.entries(state.lessons).filter(([, v]) => v.due && v.due <= today() && v.last !== today()).sort((a, b) => (a[1].best || 0) - (b[1].best || 0));
+export function daily() { if (!state.daily || state.daily.date !== today()) state.daily = { date: today(), review: false, lesson: false, play: 0 }; return state.daily; }
+export function markDaily(step, secs) { const d = daily(); if (step === 'play') d.play = (d.play || 0) + (secs || 0); else d[step] = true; save(); }

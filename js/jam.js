@@ -1,6 +1,7 @@
 // Sala de práctica: backing tracks generados en vivo (batería, bajo y acordes) + pedalera para la guitarra.
 import { N, name, pc, pcName, IV, CHORDS, SCALES, transpose, chordNotes, scaleNotes, chordName } from './music.js';
 import { audioCtx, mic } from './audio.js';
+import { markDaily } from './store.js';
 import { fretboard, marksForPcs, esc } from './ui.js';
 
 // Estilos: progresión en grados [intervalo desde tónica, calidad, compases], feel, bpm, escalas sugeridas
@@ -108,11 +109,11 @@ export class Band {
   start() {
     const c = audioCtx();
     this.out = c.createGain(); this.out.gain.value = this.vol; this.out.connect(c.destination);
-    this.playing = true; this.bar = 0; this.step = 0;
+    this.playing = true; this.bar = 0; this.step = 0; this.t0 = Date.now();
     this.next = c.currentTime + 0.1;
     this.timer = setInterval(() => this.schedule(), 25);
   }
-  stop() { this.playing = false; clearInterval(this.timer); try { this.out.gain.setTargetAtTime(0, audioCtx().currentTime, 0.05); } catch {} }
+  stop() { if (this.playing && this.t0) markDaily('play', (Date.now() - this.t0) / 1000); this.t0 = 0; this.playing = false; clearInterval(this.timer); try { this.out.gain.setTargetAtTime(0, audioCtx().currentTime, 0.05); } catch {} }
   setVol(v) { this.vol = v; if (this.out) this.out.gain.value = v; }
   schedule() {
     const c = audioCtx();
