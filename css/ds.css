@@ -451,3 +451,10 @@ body.focus-run .lesson-page { display: none; }
 .plan-steps li.now .ps-n { background: var(--screen); color: var(--accent2); box-shadow: var(--sh-pressed); }
 .plan-steps li.done .ps-n { background: var(--c-accent); color: var(--c-on-accent); box-shadow: var(--sh-pressed); }
 .plan-steps li.done small { text-decoration: line-through; }
+
+/* Bases: grabarte y compararte */
+.rec { margin-top: var(--sp-4); }
+.takes { list-style: none; margin: var(--sp-3) 0 0; padding: 0; border-top: var(--hairline); }
+.takes li { padding: var(--sp-3) 0; border-bottom: var(--hairline); display: grid; gap: var(--sp-2); }
+.take-row { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; }
+.take-row small { color: var(--c-mute); font: 400 var(--t-xs) var(--f-mono); text-transform: uppercase; letter-spacing: .05em; margin-right: auto; }

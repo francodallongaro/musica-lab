@@ -2,6 +2,7 @@
 import { N, name, pc, pcName, IV, CHORDS, SCALES, transpose, chordNotes, scaleNotes, chordName } from './music.js';
 import { audioCtx, mic } from './audio.js';
 import { markDaily } from './store.js';
+import { recordLap, playExample, takes, canRecord } from './record.js';
 import { fretboard, marksForPcs, esc } from './ui.js';
 
 // Estilos: progresión en grados [intervalo desde tónica, calidad, compases], feel, bpm, escalas sugeridas
@@ -221,6 +222,30 @@ export function jamView(view, preset = {}) {
   };
   const chips = () => band.chords().map((c, i) => `<span class="${i === st.cur && band.playing ? 'cur' : ''}"><small>${i + 1}</small>${esc(c.label)}</span>`).join('');
 
+  let recJob = null, exStop = null, player = null;
+  const report = (r) => !r ? '' : !r.n ? `<div class="fb bad">${r.msg}</div>` : `<div class="fb ${r.scale >= 80 && r.target >= 50 ? 'ok' : 'mid'}"><b>${r.n} notas</b><span>${r.scale}% dentro de la escala · ${r.target}% de los compases empezaron con una nota del acorde · ${r.silent ? `dejaste espacio en ${r.silent} de ${r.bars} compases` : 'no dejaste ningún compás de silencio: probá respirar más'}.</span></div>`;
+  const recCard = () => `<h3>Grabarte y compararte</h3>
+    <p class="hint-txt">Escuchá el solo de ejemplo, grabate una vuelta (${band.chords().length} compases) sobre la misma base y compará. <b>Usá auriculares</b> para que el micrófono escuche solo tu guitarra.</p>
+    ${canRecord() ? `<div class="row"><button class="btn" id="rEx">${exStop ? '■ Parar ejemplo' : '▶ Escuchar ejemplo'}</button><button class="btn ${recJob ? 'on' : ''}" id="rRec">${recJob ? '■ Cancelar' : '● Grabar una vuelta'}</button><span class="hint-txt" id="rStatus">${recJob ? 'Grabando…' : ''}</span></div>` : '<p class="fb bad">Este navegador no permite grabar audio.</p>'}
+    ${takes.length ? `<ol class="takes">${takes.map((t, i) => `<li><div class="take-row"><b>Toma ${t.n}</b><small>${esc(STYLES[t.style]?.name || '')} · ${name(N(t.key))} · ${t.bpm} bpm</small><button class="btn sm" data-take="${i}">▶ Escuchar</button><a class="btn ghost sm" href="${t.url}" download="musica-lab-toma-${t.n}.${t.ext}">Guardar</a></div>${report(t.report)}</li>`).join('')}</ol>` : ''}`;
+  const syncBand = () => { band.scaleSet = [st.scale, ...STYLES[band.style].scales.map((x) => x[0])]; band.feel = STYLES[band.style].feel; };
+  const reRec = () => { const el = view.querySelector('#rec'); if (el) { el.innerHTML = recCard(); bindRec(); } const jp = view.querySelector('#jPlay'); if (jp) jp.textContent = band.playing ? '■ Parar' : '▶ Tocar base'; };
+  const bindRec = () => {
+    const $ = (q) => view.querySelector(q);
+    const ex = $('#rEx'); if (ex) ex.onclick = () => { if (exStop) { exStop(); exStop = null; } else { syncBand(); exStop = playExample(band, () => { exStop = null; reRec(); }); } reRec(); };
+    const rr = $('#rRec'); if (rr) rr.onclick = async () => {
+      if (recJob) { recJob.cancel(); recJob = null; return reRec(); }
+      if (exStop) { exStop(); exStop = null; }
+      try { syncBand(); recJob = await recordLap(band, { onBar: (i, n) => { const s = $('#rStatus'); if (s) s.textContent = `Grabando · compás ${i + 1} de ${n}`; }, onDone: () => { recJob = null; reRec(); } }); reRec(); }
+      catch (err) { recJob = null; alertBox(err.message || 'No pude usar el micrófono.'); reRec(); }
+    };
+    view.querySelectorAll('[data-take]').forEach((b) => (b.onclick = () => {
+      const t = takes[+b.dataset.take];
+      if (player && !player.paused) { player.pause(); if (player.src === t.url) return (b.textContent = '▶ Escuchar'); }
+      view.querySelectorAll('[data-take]').forEach((x) => (x.textContent = '▶ Escuchar'));
+      player = new Audio(t.url); player.play(); b.textContent = '■ Parar'; player.onended = () => (b.textContent = '▶ Escuchar');
+    }));
+  };
   const render = () => {
     const S = STYLES[band.style];
     view.innerHTML = `<section class="band jam">
@@ -239,6 +264,7 @@ export function jamView(view, preset = {}) {
         <div id="jBoard">${board()}</div>
         <p class="hint-txt"><b>R</b> = tónica · en <b style="color:var(--c-piano)">verde</b>: notas del acorde que está sonando (apuntá a esas en el tiempo 1).</p>
       </div>
+      <div class="card rec" id="rec">${recCard()}</div>
       <details class="disclosure pedals-d"><summary>Efectos para tu guitarra (pedalera)</summary><div class="card pedals">
         <p class="hint-txt">Pasa tu guitarra (placa de sonido o micrófono) por efectos de la app. <b>Usá auriculares</b> para evitar acoples. Ideal para el sonido de The Edge (delay en corchea con puntillo) y Gilmour (delay largo + reverb).</p>
         <div class="row"><button class="btn ${pedals.on ? 'primary' : ''}" id="pOn">${pedals.on ? 'Efectos activos ✓' : 'Activar efectos'}</button>
@@ -257,6 +283,7 @@ export function jamView(view, preset = {}) {
 
   const bind = () => {
     const $ = (s) => view.querySelector(s);
+    bindRec();
     $('#jPlay').onclick = () => { if (band.playing) band.stop(); else band.start(); $('#jPlay').textContent = band.playing ? '■ Parar' : '▶ Tocar base'; };
     $('#jBpm').oninput = (e) => { band.bpm = +e.target.value; $('#jBpmV').textContent = band.bpm; pedals.bpm = band.bpm; pedals.update(); };
     $('#jVol').oninput = (e) => band.setVol(+e.target.value);
@@ -282,5 +309,5 @@ export function jamView(view, preset = {}) {
     if (st.chordTones) { const b = view.querySelector('#jBoard'); if (b) b.innerHTML = board(); }
   };
   render();
-  return () => band.stop();
+  return () => { band.stop(); recJob?.cancel(); exStop?.(); player?.pause(); };
 }
