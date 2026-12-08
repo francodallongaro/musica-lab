@@ -101,6 +101,7 @@ function keys(c, out, t, midis, dur, v = 0.07) {
 export class Band {
   constructor() { this.playing = false; this.style = 'slowblues'; this.key = 'A'; this.bpm = 58; this.vol = 0.8; this.onBar = null; }
   chords() {
+    if (this.custom) return this.custom;
     const S = STYLES[this.style];
     const k = N(this.key);
     const list = [];
@@ -118,7 +119,7 @@ export class Band {
   setVol(v) { this.vol = v; if (this.out) this.out.gain.value = v; }
   schedule() {
     const c = audioCtx();
-    const S = STYLES[this.style];
+    const S = this.spec || STYLES[this.style];
     const sub = S.feel === 'triplet' || S.feel === 'shuffle' ? 3 : 2; // subdivisiones por pulso
     const stepDur = 60 / this.bpm / sub;
     while (this.next < c.currentTime + 0.15) {
@@ -249,6 +250,7 @@ export function jamView(view, preset = {}) {
   const render = () => {
     const S = STYLES[band.style];
     view.innerHTML = `<section class="band jam">
+      <nav class="segmented subnav"><a href="#jam" class="on">Bases</a><a href="#canciones" class="">Canciones</a></nav>
       <h1>Bases para tocar</h1>
       <p class="lead">Bases generadas por la app en cualquier tono y tempo, sin derechos de autor. Elegí un estilo, poné play y improvisá: el mástil te marca la escala y las notas del acorde que suena.</p>
       <div class="jam-styles">${Object.entries(STYLES).map(([k, s]) => `<button data-style="${k}" class="${k === band.style ? 'on' : ''}"><b>${s.name}</b><small>${s.artist}</small></button>`).join('')}</div>
