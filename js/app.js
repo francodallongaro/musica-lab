@@ -23,13 +23,16 @@ import { state, save, level, levelRange, rank, recordLesson, resetAll, exportCod
   const degLabel = (root) => (p) => ['R', '♭2', '2', '♭3', '3', '4', '♭5', '5', '♭6', '6', '♭7', '7'][(p - pc(root) + 12) % 12];
 
   // ---------- Estado de entradas (barra superior) ----------
+  const isDark = () => (document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches);
   function renderStatus() {
     const micOn = mic.running;
     const midiOn = midiState.inputs.length > 0;
     $('#status').innerHTML = `
       <button class="pill ${micOn ? 'on' : ''}" id="micBtn" aria-pressed="${micOn}"><i class="dot"></i>${micOn ? 'Mic activo' : 'Activar mic'}</button>
-      <span class="pill ${midiOn ? 'on' : 'off'}" title="${esc(midiState.inputs.join(', '))}"><i class="dot"></i>${midiOn ? 'MIDI ✓' : 'MIDI'}</span>`;
+      <span class="pill ${midiOn ? 'on' : 'off'}" title="${esc(midiState.inputs.join(', '))}"><i class="dot"></i>${midiOn ? 'MIDI ✓' : 'MIDI'}</span>
+      <button class="theme-btn" id="themeBtn" aria-label="Cambiar modo claro u oscuro">${isDark() ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>' : '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>'}</button>`;
     $('#micBtn').onclick = () => toggleMic();
+    $('#themeBtn').onclick = () => { const t = isDark() ? 'light' : 'dark'; document.documentElement.dataset.theme = t; state.settings.theme = t; save(); renderStatus(); };
   }
   async function toggleMic(force) {
     audioCtx();

@@ -10,6 +10,7 @@ import { onInput, held, midiState } from './input.js';
 let unsubInput = null;
 const dropInput = () => { if (unsubInput) unsubInput(); unsubInput = null; };
 
+const ICO = { 'Piano táctil': '🎹', 'Mástil táctil': '🎸', Teoría: '♮', 'Oído (con auriculares)': '🎧', Mezcla: '✈︎' };
 const LV = ['Básico', 'Intermedio', 'Avanzado'];
 const ROOTS = [['C', 'G', 'F', 'D', 'A'], ['C', 'G', 'D', 'A', 'E', 'F', 'Bb', 'Eb'], ['C', 'G', 'D', 'A', 'E', 'B', 'F#', 'F', 'Bb', 'Eb', 'Ab', 'Db']];
 const NAT = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
@@ -228,7 +229,7 @@ export function gymView(view, preset = {}) {
       <h1>Gimnasio</h1>
       <p class="lead">Ejercicios cortos para practicar sin instrumento: tocás en la pantalla y la app te corrige. Funcionan sin internet.</p>
       <div class="wx-row gym-lv">Nivel: ${LV.map((l, i) => `<button data-lv="${i}" class="${i === lv ? 'on' : ''}">${l}</button>`).join('')}</div>
-      ${groups.map((g) => `<h2>${g}</h2><div class="gym-grid">${DRILLS.filter((d) => d.g === g).map((d) => { const r = state.gym[d.id + ':' + lv]; return `<a class="gym-card" href="#gimnasio-${d.id}"><b>${d.name}</b><span>${d.d}</span>${r ? `<small>Mejor: ${Math.round(r.best * 100)}% · ${r.plays} ${r.plays === 1 ? 'vez' : 'veces'}</small>` : '<small>Nuevo</small>'}</a>`; }).join('')}</div>`).join('')}
+      ${groups.map((g, gi) => `<h2>${g}</h2><div class="gym-grid" data-g="${gi}">${DRILLS.filter((d) => d.g === g).map((d) => { const r = state.gym[d.id + ':' + lv]; return `<a class="gym-card" href="#gimnasio-${d.id}"><i class="gc-ico">${ICO[d.g]}</i><b>${d.name}</b><span>${d.d}</span>${r ? `<small>Mejor: ${Math.round(r.best * 100)}% · ${r.plays} ${r.plays === 1 ? 'vez' : 'veces'}</small>` : '<small>Nuevo</small>'}</a>`; }).join('')}</div>`).join('')}
     </section>`;
     view.querySelectorAll('[data-lv]').forEach((b) => (b.onclick = () => { lv = +b.dataset.lv; state.settings.gymLevel = lv; save(); home(); }));
   };
@@ -255,7 +256,7 @@ export function gymView(view, preset = {}) {
       </div></section>`;
       view.querySelector('#again').onclick = (e) => { e.preventDefault(); session(id); };
     };
-    const header = () => `<div class="q-top"><span>${i} / ${total}</span><div class="bar"><i style="width:${((i - 1) / total) * 100}%"></i></div><span class="gym-streak">${streak > 1 ? '🔥 ' + streak : ''}</span><a class="link" href="#gimnasio">Salir</a></div>`;
+    const header = () => `<div class="q-top"><span>${i} / ${total}</span><div class="bar"><i style="width:${((i - 1) / total) * 100}%"></i></div><div class="gym-hud"><span>Puntos: ${Math.round(score * 100)}</span><span class="dots">x${Math.max(1, streak)} ${[0, 1, 2, 3].map((k) => `<i class="${k < streak % 5 || streak >= 4 ? 'on' : ''}"></i>`).join('')}</span></div><a class="link" href="#gimnasio">Salir</a></div>`;
     const result = (pts, explain, extra = '') => {
       score += pts; streak = pts >= 1 ? streak + 1 : 0; best = Math.max(best, streak);
       const ok = pts >= 1;

@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Musica Lab</title>
 <meta name="description" content="Plataforma para aprender guitarra, piano y teoría musical tocando.">
-<meta name="theme-color" content="#121316">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ece6dc">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#121317">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -15,6 +16,8 @@
 <link rel="icon" href="icons/icon-192.png">
 <link href="fonts/fonts.css" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/theme.css">
+<script>try{const t=JSON.parse(localStorage.getItem("musica-lab-v1")||"{}").settings?.theme;if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 </head>
 <body>
 <header class="top">
@@ -30,7 +33,7 @@
   <div class="status" id="status"></div>
 </header>
 <main id="view"><p class="band">Cargando…</p></main>
-<footer class="band hint-txt">Musica Lab · v1.0</footer>
+<footer class="band hint-txt">Musica Lab · v1.1</footer>
 <noscript>Esta app necesita JavaScript.</noscript>
 <script type="module" src="js/app.js"></script>
 </body>
