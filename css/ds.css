@@ -486,3 +486,26 @@ body.focus-run .lesson-page { display: none; }
 .sheet-bars span.cur { background: var(--c-accent); color: var(--c-on-accent); box-shadow: 0 0 14px color-mix(in srgb, var(--c-accent) 60%, transparent); }
 .song-ctl { align-items: center; margin-bottom: var(--sp-4); }
 @media (max-width: 900px) { .sheet-bars { grid-template-columns: repeat(4, 1fr); } .sheet-sec { grid-template-columns: 1fr; } }
+
+/* Técnica: medidores dentro de .screen */
+.tech-tabs { margin: var(--sp-4) 0; }
+.tech-card { display: grid; gap: var(--sp-4); }
+.bend-meter { position: relative; height: 44px; margin: var(--sp-4) 0 var(--sp-2); border-radius: var(--r-sm); background: rgba(255, 255, 255, .05); box-shadow: inset 0 1px 3px rgba(0, 0, 0, .6); }
+.bend-meter i { position: absolute; top: 4px; bottom: 4px; width: 2px; margin-left: -1px; }
+.bm-base { background: var(--screen-mute); }
+.bm-tgt { background: var(--c-ok); box-shadow: 0 0 0 14px color-mix(in srgb, var(--c-ok) 18%, transparent); }
+.bm-needle { width: 6px !important; margin-left: -3px !important; border-radius: 3px; background: var(--accent2); box-shadow: 0 0 10px var(--accent2); transition: left .06s linear; }
+.bm-needle.ok { background: var(--c-ok); box-shadow: 0 0 12px var(--c-ok); }
+.vib-trace, .rit-plot { width: 100%; height: 120px; margin: var(--sp-3) 0; display: block; }
+.rit-plot { height: 80px; }
+.vb-mid { stroke: var(--screen-mute); stroke-width: 1; stroke-dasharray: 3 3; }
+.rp-ok { stroke: color-mix(in srgb, var(--c-ok) 45%, transparent); stroke-width: 40; }
+.rit-plot circle { fill: var(--accent2); }
+.rit-plot circle.ok { fill: var(--c-ok); }
+#vLine { fill: none; stroke: var(--accent2); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+.vib-read { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-3); text-align: center; }
+.vib-read b { display: block; font: 400 40px/1 var(--f-dot); color: var(--accent2); }
+.vib-read small { color: var(--screen-mute); font: 400 var(--t-xs) var(--f-mono); text-transform: uppercase; letter-spacing: .05em; }
+.rit-pad { display: grid; place-items: center; gap: var(--sp-1); width: 100%; min-height: 160px; border: 0; border-radius: var(--r-lg); background: var(--face); box-shadow: var(--sh-raised); font: 700 var(--t-lg) var(--f-display); color: var(--c-ink); cursor: pointer; touch-action: manipulation; }
+.rit-pad small { font: 400 var(--t-sm) var(--f-body); color: var(--c-mute); }
+.rit-pad:active { box-shadow: var(--sh-pressed); background: var(--face-dn); transform: translateY(3px); }

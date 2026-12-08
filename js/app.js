@@ -12,6 +12,7 @@ import { mountWidgets } from './content/widgets.js';
 import { jamView } from './jam.js';
 import { licksView } from './licks.js';
 import { songsView } from './songs.js';
+import { techniqueView } from './technique.js';
 import { state, save, level, levelRange, rank, recordLesson, resetAll, exportCode, importCode, daily, dueLessons, today } from './store.js';
 
 {
@@ -31,7 +32,7 @@ import { state, save, level, levelRange, rank, recordLesson, resetAll, exportCod
     const micOn = mic.running;
     const midiOn = midiState.inputs.length > 0;
     const h = location.hash.slice(1) || 'inicio';
-    const needsMic = micOn || h.startsWith('l-') || h === 'afinador' || h.startsWith('jam');
+    const needsMic = micOn || h.startsWith('l-') || h === 'afinador' || h.startsWith('jam') || h.startsWith('tecnica');
     const ico = (href, label, svg, on) => `<a class="icon-btn ${on ? 'on' : ''}" href="${href}" aria-label="${label}" title="${label}">${svg}</a>`;
     $('#status').innerHTML = `
       ${needsMic ? `<button class="pill ${micOn ? 'on' : ''}" id="micBtn" aria-pressed="${micOn}"><i class="dot"></i>${micOn ? 'Mic activo' : 'Activar mic'}</button>` : ''}
@@ -69,7 +70,7 @@ import { state, save, level, levelRange, rank, recordLesson, resetAll, exportCod
     cleanup.forEach((fn) => fn());
     cleanup = [];
     const h = location.hash.slice(1) || 'inicio';
-    const sec = h === 'inicio' || h.startsWith('t-') || h.startsWith('l-') ? 'aprender' : h.startsWith('gimnasio') || h.startsWith('licks') ? 'practicar' : h.startsWith('canciones') ? 'jam' : h.split('-')[0];
+    const sec = h === 'inicio' || h.startsWith('t-') || h.startsWith('l-') ? 'aprender' : h.startsWith('gimnasio') || h.startsWith('licks') || h.startsWith('tecnica') ? 'practicar' : h.startsWith('canciones') ? 'jam' : h.split('-')[0];
     document.querySelectorAll('.nav a').forEach((a) => a.classList.toggle('active', a.dataset.sec === sec));
     document.body.className = 'pg-' + sec;
     renderStatus();
@@ -79,6 +80,7 @@ import { state, save, level, levelRange, rank, recordLesson, resetAll, exportCod
     if (h === 'metronomo') return addCleanup(metroView(view));
     if (h === 'gimnasio' || h.startsWith('gimnasio-')) return addCleanup(gymView(view, { drill: h.split('-')[1] }));
     if (h === 'canciones' || h.startsWith('canciones-')) return addCleanup(songsView(view, { id: h.split('-')[1] }));
+    if (h === 'tecnica' || h.startsWith('tecnica-')) return addCleanup(techniqueView(view, { tool: h.split('-')[1] }));
     if (h === 'licks' || h.startsWith('licks-')) return addCleanup(licksView(view, { artist: h.split('-')[1] }));
     if (h === 'jam' || h.startsWith('jam-')) { const [, style, key] = h.split('-'); return addCleanup(jamView(view, { style, key })); }
     if (h === 'afinador') return tunerView();

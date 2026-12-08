@@ -73,6 +73,21 @@ const G = {
     const ans = pcName(m); const pool = lv === 0 ? NAT.map((x) => name(N(x))) : [...new Set(Array.from({ length: 12 }, (_, i) => pcName(i)))];
     return { kind: 'choice', prompt: `¿Qué nota es la marcada? <small>(cuerda ${STR[s]}, traste ${f})</small>`, visual: fretboard([{ s, f, kind: 'root', label: '?' }], { frets: Math.max(max, 12) }), options: shuffle([ans, ...shuffle(pool.filter((x) => x !== ans)).slice(0, 3)]), answer: ans, explain: `Cuerda al aire ${pcName(TUN[s - 1])} + ${f} semitonos = ${ans}.` };
   },
+  tCifrado(lv) {
+    const LAT = ['Do', 'Re', 'Mi', 'Fa', 'Sol', 'La', 'Si'];
+    const QR = { maj: 'mayor', min: 'menor', dom7: 'séptima (dominante)', maj7: 'séptima mayor', m7: 'menor séptima', m7b5: 'menor séptima con quinta bemol', dim: 'disminuido', dim7: 'disminuido con séptima disminuida', aug: 'aumentado', sus4: 'con cuarta suspendida', sus2: 'con segunda suspendida' };
+    const QS = [['maj', 'min', 'dom7'], ['maj', 'min', 'dom7', 'maj7', 'm7', 'sus4'], ['maj7', 'm7', 'dom7', 'm7b5', 'dim7', 'aug', 'sus2', 'sus4']][lv];
+    const r = N(rand(ROOTS[lv])); const q = rand(QS); const ns = chordNotes(r, q);
+    const read = (n, qq) => `${LAT[n.l]}${n.a ? (n.a > 0 ? ' sostenido' : ' bemol') : ''} ${QR[qq]}`;
+    const sym = chordName(r, q);
+    if (Math.random() < 0.5) {
+      const others = shuffle(QS.filter((x) => x !== q)).slice(0, 3).map((x) => read(r, x));
+      return { kind: 'choice', prompt: `¿Cómo se lee <b>${sym}</b>?`, options: shuffle([read(r, q), ...others]), answer: read(r, q), explain: `${sym} = ${read(r, q)}: ${ns.map(name).join(' – ')}.` };
+    }
+    const ans = ns.map(name).join(' – ');
+    const wrong = shuffle(Object.keys(QR).filter((x) => x !== q && CHORDS[x])).slice(0, 3).map((x) => chordNotes(r, x).map(name).join(' – '));
+    return { kind: 'choice', prompt: `¿Qué notas tiene <b>${sym}</b>?`, options: shuffle([ans, ...wrong]), answer: ans, explain: `${sym}: ${CHORDS[q].iv.map((k) => IV[k][2]).join(', ')} → ${ans}.` };
+  },
   eTrans(lv) {
     const len = [3, 5, 7][lv];
     const L = rand(ALL_LICKS.filter((l) => l.notes.length >= len && (lv > 0 || !l.notes.slice(0, len).some((n) => n.to !== n.m))));
@@ -211,6 +226,7 @@ export const DRILLS = [
   { g: 'Teoría', id: 'tChords', name: 'Acordes', d: 'Deletrear y nombrar' },
   { g: 'Teoría', id: 'tHarmony', name: 'Armonía y modos', d: 'Grados, séptimas, modos' },
   { g: 'Teoría', id: 'tCircle', name: 'Círculo de quintas', d: 'Relativas, armaduras, V y IV' },
+  { g: 'Teoría', id: 'tCifrado', name: 'Cifrado americano', d: '«F♯m7♭5» → cómo se lee y qué notas tiene' },
   { g: 'Teoría', id: 'tDegrees', name: 'Grados de la escala', d: '«¿Cuál es el 6 de E?»' },
   { g: 'Teoría', id: 'tComp', name: 'Composición', d: 'Preguntas de la ruta de composición' },
   { g: 'Oído (con auriculares)', id: 'eIntervals', name: 'Intervalos de oído', d: 'Escuchá y reconocé' },
@@ -251,7 +267,7 @@ export function gymView(view, preset = {}) {
         ${reviewTopics().length ? `<a class="card quick-card gym-mix" href="#gimnasio-repaso"><b>Repaso del día</b><span>${reviewTopics().length} temas que fallaste · 5 minutos</span><i>→</i></a>` : `<a class="card quick-card gym-mix" href="#gimnasio-mix"><b>Mezcla rápida</b><span>15 preguntas de todo un poco · 5 minutos</span><i>→</i></a>`}
         <div class="field"><span class="eyebrow">Dificultad de los ejercicios</span><div class="segmented gym-lv">${LV.map((l, i) => `<button data-lv="${i}" class="${i === lv ? 'on' : ''}">${l}</button>`).join('')}</div></div>
       </div>
-      <div class="quick gym-more"><a class="card quick-card" href="#licks"><b>Licks por artista</b><span>B.B. King, Clapton, Gilmour, Page, Mayer, The Edge · ${Object.keys(state.licks || {}).length}/${ALL_LICKS.length} aprendidos</span><i>→</i></a></div>
+      <div class="quick gym-more"><a class="card quick-card" href="#tecnica"><b>Técnica con micrófono</b><span>Bends afinados, vibrato y ritmo: la app te mide</span><i>→</i></a><a class="card quick-card" href="#licks"><b>Licks por artista</b><span>B.B. King, Clapton, Gilmour, Page, Mayer, The Edge · ${Object.keys(state.licks || {}).length}/${ALL_LICKS.length} aprendidos</span><i>→</i></a></div>
       ${groups.filter((g) => g !== 'Mezcla').map((g, gi) => `<details class="disclosure gym-sec" ${gi < 2 ? 'open' : ''}><summary>${g} <small>${DRILLS.filter((d) => d.g === g).length}</small></summary><div class="gym-grid" data-g="${gi}">${DRILLS.filter((d) => d.g === g).map((d) => { const r = state.gym[d.id + ':' + lv]; return `<a class="gym-card" href="#gimnasio-${d.id}"><i class="gc-ico">${ICO[d.g]}</i><b>${d.name}</b><span>${d.d}</span>${r ? `<small>Mejor: ${Math.round(r.best * 100)}%</small><span class="mini-bar"><i style="width:${Math.round(r.best * 100)}%"></i></span>` : ''}</a>`; }).join('')}</div></details>`).join('')}
     </section>`;
     view.querySelectorAll('[data-lv]').forEach((b) => (b.onclick = () => { lv = +b.dataset.lv; state.settings.gymLevel = lv; save(); home(); }));
