@@ -1,4 +1,5 @@
 import { setNotation, pcName, midiName, N, name, SCALES, CHORDS, scaleNotes, chordNotes, chordName, pc, IV, TUNINGS, COMMON_ROOTS, rand } from './music.js';
+import { initOffline } from './offline.js';
 import { mic, playMidi, audioCtx, chordMatch, detectChord } from './audio.js';
 import { onInput, held, initMidi, midiState } from './input.js';
 import { fretboard, marksForPcs, keyboard, bindTaps, gauge, esc } from './ui.js';
@@ -576,5 +577,5 @@ import { state, save, level, levelRange, rank, recordLesson, resetAll, exportCod
   renderStatus();
   initMidi().then(renderStatus);
   route();
-  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  initOffline();
 }

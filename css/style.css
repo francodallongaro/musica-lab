@@ -415,3 +415,7 @@ small { color: var(--mute); font-size: 13px; }
 .form-row span { padding: 6px 10px; border-radius: 8px; font: 600 13px Inter, sans-serif; background: color-mix(in srgb, var(--c-comp) 15%, transparent); }
 .form-row .sec-estribillo { background: var(--c-comp); color: #fff; }
 .form-row .sec-puente { background: color-mix(in srgb, var(--c-theory) 35%, transparent); }
+
+/* Offline / actualización */
+.off-state.ok { color: var(--ok); font-weight: 600; }
+.update-bar { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 50; display: flex; gap: 12px; align-items: center; padding: 10px 12px 10px 18px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(0,0,0,.18); font-weight: 600; }
