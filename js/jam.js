@@ -223,7 +223,7 @@ export function jamView(view, preset = {}) {
   const render = () => {
     const S = STYLES[band.style];
     view.innerHTML = `<section class="band jam">
-      <h1>Sala de práctica</h1>
+      <h1>Bases para tocar</h1>
       <p class="lead">Bases generadas por la app en cualquier tono y tempo, sin derechos de autor. Elegí un estilo, poné play y improvisá: el mástil te marca la escala y las notas del acorde que suena.</p>
       <div class="jam-styles">${Object.entries(STYLES).map(([k, s]) => `<button data-style="${k}" class="${k === band.style ? 'on' : ''}"><b>${s.name}</b><small>${s.artist}</small></button>`).join('')}</div>
       <div class="card jam-main">
@@ -238,8 +238,7 @@ export function jamView(view, preset = {}) {
         <div id="jBoard">${board()}</div>
         <p class="hint-txt"><b>R</b> = tónica · en <b style="color:var(--c-piano)">verde</b>: notas del acorde que está sonando (apuntá a esas en el tiempo 1).</p>
       </div>
-      <div class="card pedals">
-        <h2>Pedalera para tu guitarra</h2>
+      <details class="disclosure pedals-d"><summary>Efectos para tu guitarra (pedalera)</summary><div class="card pedals">
         <p class="hint-txt">Pasa tu guitarra (placa de sonido o micrófono) por efectos de la app. <b>Usá auriculares</b> para evitar acoples. Ideal para el sonido de The Edge (delay en corchea con puntillo) y Gilmour (delay largo + reverb).</p>
         <div class="row"><button class="btn ${pedals.on ? 'primary' : ''}" id="pOn">${pedals.on ? 'Efectos activos ✓' : 'Activar efectos'}</button>
           <button class="btn" data-preset="edge">Preset The Edge</button><button class="btn" data-preset="gilmour">Preset Gilmour</button><button class="btn" data-preset="page">Preset Page (crunch)</button><button class="btn" data-preset="clean">Limpio</button></div>
@@ -251,7 +250,7 @@ export function jamView(view, preset = {}) {
           <label>Reverb <input type="range" data-p="revMix" min="0" max="1" step="0.05" value="${pedals.revMix}"></label>
         </div>
         <p class="hint-txt">El delay se sincroniza con el tempo de la base (${band.bpm} bpm).</p>
-      </div></section>`;
+      </div></details></section>`;
     bind();
   };
 

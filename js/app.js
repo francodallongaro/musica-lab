@@ -28,12 +28,17 @@ import { state, save, level, levelRange, rank, recordLesson, resetAll, exportCod
   function renderStatus() {
     const micOn = mic.running;
     const midiOn = midiState.inputs.length > 0;
+    const h = location.hash.slice(1) || 'inicio';
+    const needsMic = micOn || h.startsWith('l-') || h === 'afinador' || h.startsWith('jam');
+    const ico = (href, label, svg, on) => `<a class="icon-btn ${on ? 'on' : ''}" href="${href}" aria-label="${label}" title="${label}">${svg}</a>`;
     $('#status').innerHTML = `
-      <button class="pill ${micOn ? 'on' : ''}" id="micBtn" aria-pressed="${micOn}"><i class="dot"></i>${micOn ? 'Mic activo' : 'Activar mic'}</button>
-      <span class="pill ${midiOn ? 'on' : 'off'}" title="${esc(midiState.inputs.join(', '))}"><i class="dot"></i>${midiOn ? 'MIDI ✓' : 'MIDI'}</span>
+      ${needsMic ? `<button class="pill ${micOn ? 'on' : ''}" id="micBtn" aria-pressed="${micOn}"><i class="dot"></i>${micOn ? 'Mic activo' : 'Activar mic'}</button>` : ''}
+      ${midiOn ? `<span class="pill on" title="${esc(midiState.inputs.join(', '))}"><i class="dot"></i>MIDI</span>` : ''}
       ${met.running ? `<button class="pill on metro-pill" id="metroPill" title="Parar metrónomo"><i class="dot"></i>♩ ${met.cfg.bpm} ■</button>` : ''}
-      <button class="theme-btn" id="themeBtn" aria-label="Cambiar modo claro u oscuro">${isDark() ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>' : '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>'}</button>`;
-    $('#micBtn').onclick = () => toggleMic();
+      ${ico('#afinador', 'Afinador', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 16a8 8 0 0 1 16 0"/><path d="M12 16l4-6"/><circle cx="12" cy="16" r="1.5" fill="currentColor"/></svg>', h === 'afinador')}
+      ${ico('#metronomo', 'Metrónomo', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 3h6l4 18H5z"/><path d="M12 15l5-8"/><path d="M7.5 15h9"/></svg>', h === 'metronomo')}
+      <button class="icon-btn" id="themeBtn" aria-label="Cambiar modo claro u oscuro">${isDark() ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>' : '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>'}</button>`;
+    if ($('#micBtn')) $('#micBtn').onclick = () => toggleMic();
     if ($('#metroPill')) $('#metroPill').onclick = () => met.stop();
     $('#themeBtn').onclick = () => { const t = isDark() ? 'light' : 'dark'; document.documentElement.dataset.theme = t; state.settings.theme = t; save(); renderStatus(); };
   }
@@ -62,7 +67,10 @@ import { state, save, level, levelRange, rank, recordLesson, resetAll, exportCod
     cleanup.forEach((fn) => fn());
     cleanup = [];
     const h = location.hash.slice(1) || 'inicio';
-    document.querySelectorAll('.nav a').forEach((a) => a.classList.toggle('active', a.getAttribute('href') === '#' + h.split('-')[0] || (h.startsWith('t-') || h.startsWith('l-')) && a.getAttribute('href') === '#inicio'));
+    const sec = h === 'inicio' || h.startsWith('t-') || h.startsWith('l-') ? 'aprender' : h.startsWith('gimnasio') ? 'practicar' : h.split('-')[0];
+    document.querySelectorAll('.nav a').forEach((a) => a.classList.toggle('active', a.dataset.sec === sec));
+    document.body.className = 'pg-' + sec;
+    renderStatus();
     window.scrollTo(0, 0);
     if (h.startsWith('t-')) return trackView(h.slice(2));
     if (h.startsWith('l-')) return lessonView(h.slice(2));
@@ -72,6 +80,7 @@ import { state, save, level, levelRange, rank, recordLesson, resetAll, exportCod
     if (h === 'afinador') return tunerView();
     if (h === 'diccionario') return dictView();
     if (h === 'progreso') return progressView();
+    if (h === 'sistema') return systemView();
     return homeView();
   }
   window.addEventListener('hashchange', route);
@@ -81,50 +90,60 @@ import { state, save, level, levelRange, rank, recordLesson, resetAll, exportCod
     const done = t.lessons.filter((l) => (state.lessons[l.id]?.stars || 0) >= 1).length;
     return { done, total: t.lessons.length, pct: Math.round((done / t.lessons.length) * 100) };
   };
-  const nextLesson = (t) => t.lessons.find((l) => !(state.lessons[l.id]?.stars >= 2)) || t.lessons[0];
+  const isDone = (l) => (state.lessons[l.id]?.stars || 0) >= 1;
+  const nextLesson = (t) => t.lessons.find((l) => !isDone(l)) || t.lessons[0];
+  const currentTrack = () => { const h = state.history.find((x) => LESSONS[x.id]); return h ? LESSONS[h.id].track : TRACKS[0]; };
+  const LV = (l) => { const v = l.level || ''; if (l.exam) return 'Examen'; if (/Estilo/.test(v)) return 'Estilo'; if (/Proyecto/.test(v)) return 'Proyecto'; if (/inicial|Grado 1|Básico|Base|Fingerpicking 1|Fingerpicking 2/.test(v)) return 'Básico'; if (/Grado [4-8]|Avanzado|Berklee|CAGED|Fingerpicking 4/.test(v)) return 'Avanzado'; return 'Intermedio'; };
+  const segBar = (t) => `<div class="seg-bar" role="progressbar" aria-valuenow="${trackProgress(t).done}" aria-valuemax="${t.lessons.length}">${t.lessons.map((l) => `<i class="${isDone(l) ? 'on' : ''}"></i>`).join('')}</div>`;
+  const stars3 = (n = 0) => `<span class="stars3" aria-label="${n} de 3 estrellas">${[1, 2, 3].map((k) => `<i class="${k <= n ? 'on' : ''}">★</i>`).join('')}</span>`;
 
   // ---------- Inicio ----------
   function homeView() {
     const [lo, hi] = levelRange();
     const pct = Math.round(((state.xp - lo) / (hi - lo)) * 100);
-    const last = state.history[0] && LESSONS[state.history[0].id];
-    const cont = last ? nextLesson(last.track) : TRACKS[0].lessons[0];
+    const t = currentTrack();
+    const cont = nextLesson(t);
+    const started = state.history.length > 0;
+    const k = t.lessons.indexOf(cont);
+    const tp = trackProgress(t);
     view.innerHTML = `
-      <section class="hero">
-        <div class="hero-txt">
-          <h1>Tu escuela de música, en el iPad</h1>
-          <p class="lead">Teoría, guitarra acústica, eléctrica y piano. Conectá la placa o el teclado y la app te escucha tocar.</p>
-          <div class="stats screen">
-            <div class="lvl"><b>Nivel ${level()}</b><span>${rank()}</span><div class="bar"><i style="width:${pct}%"></i></div><small>${state.xp} XP · faltan ${hi - state.xp} para el nivel ${level() + 1}</small></div>
-            <div class="streak"><b>${state.streak.count || 0}</b><span>días seguidos</span></div>
+      <section class="band home">
+        <div class="card continue" style="--tc:${t.color}">
+          <div class="screen cont-screen">
+            <div class="cont-top"><span class="eyebrow">${started ? 'Seguí donde quedaste' : 'Empezá por acá'}</span><span class="eyebrow">${t.name} · ${tp.done}/${tp.total}</span></div>
+            <h1>${esc(cont.title)}</h1>
+            <p class="cont-sub">${cont.exam ? 'Examen de la ruta' : `Lección ${k + 1} de ${t.lessons.length}`} · ${LV(cont)}</p>
+            ${segBar(t)}
           </div>
-          <a class="btn primary big" href="#l-${cont.id}">${last ? 'Seguir' : 'Empezar'}: ${esc(cont.title)} →</a>
+          <div class="cont-actions">
+            <a class="btn primary lg" href="#l-${cont.id}">${started ? 'Seguir' : 'Empezar'} →</a>
+            <div class="cont-stats"><span><b>Nivel ${level()}</b> ${rank()}</span><div class="bar"><i style="width:${pct}%"></i></div><small>${state.xp} XP · ${hi - state.xp} para el nivel ${level() + 1}</small>${state.streak.count > 0 ? `<span class="streak-chip">🔥 ${state.streak.count} ${state.streak.count === 1 ? 'día' : 'días'}</span>` : ''}</div>
+          </div>
         </div>
-        <div class="hero-pic">${heroPicture()}</div>
       </section>
       <section class="band">
-        <h2>Rutas de estudio</h2>
-        <div class="tracks">${TRACKS.map((t, ti) => { const p = trackProgress(t); return `
-          <a class="track" href="#t-${t.id}" style="--tc:${t.color}">
-            <span class="tk-top"><span class="tk-idx">${String(ti + 1).padStart(2, '0')}</span><span class="track-ico">${trackIcon(t.id)}</span></span>
-            <h3>${t.name}</h3><p>${t.tag}</p>
-            <span class="tk-foot"><span class="tk-meta">${p.done}/${p.total} lecciones</span><span class="tk-arrow">→</span></span>
+        <h2>Rutas</h2>
+        <div class="tracks">${TRACKS.map((tr, ti) => { const p = trackProgress(tr); const state_ = p.done === 0 ? 'Sin empezar' : p.done === p.total ? 'Completa' : 'En curso'; return `
+          <a class="track ${tr === t ? 'current' : ''}" href="#t-${tr.id}" style="--tc:${tr.color}">
+            <span class="tk-top"><span class="tk-idx">${String(ti + 1).padStart(2, '0')}</span><span class="track-ico">${trackIcon(tr.id)}</span></span>
+            <h3>${tr.name}</h3><p>${tr.tag}</p>
+            <span class="tk-foot"><span class="tk-meta">${p.done ? `${p.done}/${p.total}` : state_}</span><span class="tk-arrow">→</span></span>
             <span class="tk-bar"><i style="width:${p.pct}%"></i></span>
           </a>`; }).join('')}</div>
       </section>
-      <section class="band all-lessons">
-        <h2>Ir directo a cualquier lección</h2>
-        <p class="hint-txt">Todas están abiertas: no hace falta terminar las anteriores.</p>
-        <div class="al-grid">${TRACKS.map((t) => `<div class="al-track" style="--tc:${t.color}"><h3>${t.name}</h3><div class="al-list">${t.lessons.map((l, k) => `<a href="#l-${l.id}" class="${state.lessons[l.id]?.stars ? 'done' : ''}"><span>${l.exam ? 'EX' : String(k + 1).padStart(2, '0')}</span>${esc(l.title)}</a>`).join('')}</div></div>`).join('')}</div>
+      <section class="band">
+        <h2>Práctica rápida</h2>
+        <div class="quick">
+          <a class="card quick-card" href="#gimnasio-mix"><b>Mezcla rápida</b><span>15 preguntas de todo un poco · 5 min · sin internet</span><i>→</i></a>
+          <a class="card quick-card" href="#jam"><b>Tocar con una base</b><span>Batería, bajo y acordes en cualquier tono para improvisar</span><i>→</i></a>
+        </div>
       </section>
-      <section class="band tools">
-        <a class="tool" href="#gimnasio"><b>Gimnasio</b><span>Ejercicios táctiles de piano, mástil, teoría y oído. Sin internet.</span></a>
-        <a class="tool" href="#metronomo"><b>Metrónomo</b><span>Compases, subdivisiones, entrenador de velocidad</span></a>
-        <a class="tool" href="#afinador"><b>Afinador</b><span>Cromático + reconocedor de acordes</span></a>
-        <a class="tool" href="#diccionario"><b>Diccionario</b><span>Acordes y escalas en piano, mástil y tablatura</span></a>
-      </section>
-      ${setupHelp()}`;
-    bindTaps($('.hero-pic', view));
+      <section class="band">
+        <details class="disclosure"><summary>Todas las lecciones</summary>
+          <div class="al-grid">${TRACKS.map((tr) => `<div class="al-track" style="--tc:${tr.color}"><h3>${tr.name}</h3><div class="al-list">${tr.lessons.map((l, j) => `<a href="#l-${l.id}" class="${isDone(l) ? 'done' : ''}"><span>${l.exam ? 'EX' : String(j + 1).padStart(2, '0')}</span>${esc(l.title)}</a>`).join('')}</div></div>`).join('')}</div>
+        </details>
+        ${setupHelp()}
+      </section>`;
   }
 
   const trackIcon = (id) => ({
@@ -144,13 +163,13 @@ import { state, save, level, levelRange, rank, recordLesson, resetAll, exportCod
   }
 
   function setupHelp() {
-    return `<section class="band help"><details><summary>Cómo conectar guitarra y teclado en el iPad</summary>
+    return `<details class="disclosure"><summary>Cómo conectar guitarra y teclado en el iPad</summary>
       <ol>
         <li><b>Guitarra:</b> conectá la placa de sonido USB al iPad (USB-C directo, o Lightning con el adaptador «Lightning a USB 3» con alimentación). Tocá «Activar mic» y permití el micrófono: Safari usa la placa como entrada.</li>
         <li><b>Teclado MIDI:</b> Safari en iPad todavía no soporta MIDI por web. Instalá gratis <a href="https://apps.apple.com/app/web-midi-browser/id953846217" target="_blank" rel="noopener">Web MIDI Browser</a> y abrí esta misma dirección dentro de esa app. Sin MIDI, la app igual reconoce el piano por micrófono.</li>
         <li><b>Instalala como app:</b> en Safari, Compartir › «Agregar a pantalla de inicio». Funciona sin conexión. Para llevar tu progreso de una app a otra usá <a href="#progreso">Progreso › Pasar el progreso entre apps</a>.</li>
         <li>Si no detecta bien: subí la ganancia de la placa sin saturar, y ajustá la sensibilidad en <a href="#afinador">Afinador</a>.</li>
-      </ol></details></section>`;
+      </ol></details>`;
   }
 
   // ---------- Ruta ----------
@@ -158,48 +177,93 @@ import { state, save, level, levelRange, rank, recordLesson, resetAll, exportCod
     const t = TRACKS.find((x) => x.id === id);
     if (!t) return homeView();
     const p = trackProgress(t);
+    const nx = nextLesson(t);
+    const row = (l, i) => { const s = state.lessons[l.id]; const isNext = l === nx && p.done < p.total; return `
+        <li><a href="#l-${l.id}" class="lesson ${l.exam ? 'exam' : ''} ${isDone(l) ? 'done' : ''} ${isNext ? 'next' : ''}">
+          <span class="num">${l.exam ? 'EX' : String(i + 1).padStart(2, '0')}</span>
+          <span class="lt"><b>${esc(l.title)}</b>${isNext ? '<span class="tag tag--accent">Siguiente</span>' : ''}</span>
+          <span class="lv">${l.play ? '<span title="La app te escucha tocar">🎙</span> ' : ''}${LV(l)}</span>
+          ${stars3(s?.stars)}
+          <span class="go">→</span>
+        </a></li>`; };
+    const groups = [];
+    const reg = t.lessons.filter((l) => !l.exam && LV(l) !== 'Estilo');
+    const sty = t.lessons.filter((l) => !l.exam && LV(l) === 'Estilo');
+    const ex = t.lessons.filter((l) => l.exam);
+    const idx = (l) => t.lessons.indexOf(l);
+    groups.push(['', reg]);
+    if (sty.length) groups.push([t.instrument === 'guitar' ? 'Estilos de guitarristas' : 'Estilos', sty]);
+    if (ex.length) groups.push(['Meta final', ex]);
     view.innerHTML = `
       <section class="band track-head" style="--tc:${t.color}">
-        <a class="back" href="#inicio">← Inicio</a>
-        <div class="th-row"><span class="tk-idx">${String(TRACKS.indexOf(t) + 1).padStart(2, '0')} / ${String(TRACKS.length).padStart(2, '0')}</span><span class="tk-meta">${p.done}/${p.total} completas · ${p.pct}%</span></div>
-        <h1>${t.name}</h1><p class="lead">${t.tag}</p>
-        <span class="tk-bar"><i style="width:${p.pct}%"></i></span>
+        <a class="back" href="#inicio">← Aprender</a>
+        <div class="th-main"><div><h1>${t.name}</h1><p class="lead">${t.tag}</p></div>
+          <a class="btn primary lg" href="#l-${nx.id}">${p.done ? 'Seguir' : 'Empezar'}: ${esc(nx.title)} →</a></div>
+        ${segBar(t)}<p class="th-meta">${p.done} de ${p.total} completas</p>
       </section>
-      <section class="band"><ol class="lessons" style="--tc:${t.color}">${t.lessons.map((l, i) => { const s = state.lessons[l.id]; return `
-        <li><a href="#l-${l.id}" class="lesson ${l.exam ? 'exam' : ''} ${s?.stars ? 'done' : ''}">
-          <span class="num">${l.exam ? 'EX' : String(i + 1).padStart(2, '0')}</span>
-          <span class="lt"><b>${esc(l.title)}</b></span>
-          <span class="lv">${esc(l.level)}${l.play ? ' · tocando' : ''}</span>
-          <span class="stars" aria-label="${s?.stars || 0} estrellas">${[1, 2, 3].map((k) => `<i class="${k <= (s?.stars || 0) ? 'on' : ''}"></i>`).join('')}</span>
-          <span class="go">→</span>
-        </a></li>`; }).join('')}</ol></section>`;
+      <section class="band">${groups.map(([g, ls]) => `${g ? `<h2 class="list-head">${g}</h2>` : ''}<ol class="lessons" style="--tc:${t.color}">${ls.map((l) => row(l, idx(l))).join('')}</ol>`).join('')}</section>`;
   }
 
   // ---------- Lección ----------
   function lessonView(id) {
     const L = LESSONS[id];
     if (!L) return homeView();
+    document.body.classList.remove('focus-run');
     const s = state.lessons[id];
+    const ls = L.track.lessons; const k = ls.indexOf(ls.find((x) => x.id === id));
     view.innerHTML = `
       <section class="band lesson-page" style="--tc:${L.track.color}">
         <div class="lp-nav">
-          <a class="back" href="#t-${L.track.id}">← ${L.track.name}</a>
-          <select id="jump" aria-label="Ir a otra lección">${TRACKS.map((t) => `<optgroup label="${t.name}">${t.lessons.map((l, k) => `<option value="${l.id}" ${l.id === id ? 'selected' : ''}>${l.exam ? '★' : k + 1}. ${esc(l.title)}</option>`).join('')}</optgroup>`).join('')}</select>
-          ${prevNext(L)}
-          <a class="btn small" href="#runner" id="toPractice">Ir a practicar ↓</a>
+          <a class="back" href="#t-${L.track.id}">← ${L.track.name} · ${k + 1}/${ls.length}</a>
+          <details class="lp-jump"><summary>Lecciones</summary><div class="lp-jump-list">${ls.map((l, j) => `<a href="#l-${l.id}" class="${l.id === id ? 'on' : ''} ${isDone(l) ? 'done' : ''}"><span>${l.exam ? 'EX' : String(j + 1).padStart(2, '0')}</span>${esc(l.title)}</a>`).join('')}</div></details>
         </div>
-        <div class="lp-head"><h1>${esc(L.title)}</h1><span class="tag">${esc(L.level)}</span>${s ? `<span class="stars">${starStr(s.stars)}</span>` : ''}</div>
+        ${segBar(L.track)}
+        <div class="lp-head"><h1>${esc(L.title)}</h1><span class="tag">${LV(L)}</span>${s ? stars3(s.stars) : ''}</div>
         <div class="theory">${L.text}${L.demo ? `<div class="demo">${L.demo()}</div>` : ''}</div>
-        ${L.play ? inputPanel(L) : ''}
-        <div id="runner"><button class="btn primary big" id="startBtn">${L.exam ? 'Empezar examen' : 'Practicar'} · ${L.n} ejercicios</button></div>
+        <div class="lp-bar"><span class="lp-bar-info">${L.exam ? 'Examen' : `Lección ${k + 1} de ${ls.length}`} ${stars3(s?.stars)}</span>
+          <span class="lp-bar-act">${ls[k + 1] ? `<a class="btn ghost" href="#l-${ls[k + 1].id}">Saltar →</a>` : ''}<button class="btn primary lg" id="startBtn">${L.exam ? 'Empezar examen' : 'Practicar'} · ${L.n} ejercicios</button></span></div>
+      </section>
+      <section class="band run-page" id="runPage" hidden style="--tc:${L.track.color}">
+        ${L.play ? `<details class="disclosure"><summary>¿Cómo te escucho? (micrófono, placa o MIDI)</summary>${inputPanel(L)}</details>` : ''}
+        <div id="runner"></div>
       </section>`;
-    $('#jump').onchange = (e) => { location.hash = 'l-' + e.target.value; };
-    $('#toPractice').onclick = (e) => { e.preventDefault(); $('#runner').scrollIntoView({ behavior: 'smooth' }); };
+    structureLesson($('.theory', view));
     mountWidgets($('.theory', view));
     bindTaps($('.theory', view));
     $('.theory', view).addEventListener('click', (e) => { const b = e.target.closest('[data-play]'); if (b) playButton(b); });
     if (L.play) bindInputPanel(L);
-    $('#startBtn').onclick = () => { audioCtx(); runLesson(L, $('#runner')); };
+    $('#startBtn').onclick = () => {
+      audioCtx();
+      document.body.classList.add('focus-run');
+      $('#runPage').hidden = false;
+      window.scrollTo(0, 0);
+      runLesson(L, $('#runner'));
+    };
+  }
+
+  // Ordena el contenido: objetivo → concepto → Probalo → «Para saber más» (plegado)
+  function structureLesson(root) {
+    const why = root.querySelector('.why');
+    if (why) { const items = [...why.querySelectorAll('li')].map((li) => li.innerHTML); why.outerHTML = `<div class="goal"><span class="eyebrow">Vas a poder</span><ul>${items.map((i) => `<li>${i}</li>`).join('')}</ul></div>`; }
+    const tryBox = root.querySelector('.try');
+    const nodes = [...root.childNodes].filter((n) => n !== tryBox && !(n.classList && n.classList.contains('goal')));
+    const secs = []; let cur = { head: null, nodes: [] };
+    nodes.forEach((n) => { if (n.nodeName === 'H3') { secs.push(cur); cur = { head: n, nodes: [] }; } else cur.nodes.push(n); });
+    secs.push(cur);
+    const filled = secs.filter((x) => x.head || x.nodes.some((n) => n.nodeType === 1 || n.textContent.trim()));
+    // El concepto = lo que está antes del primer título + la primera sección
+    const open = filled.slice(0, filled[0] && !filled[0].head ? 2 : 1);
+    const rest = filled.slice(open.length);
+    const concept = document.createElement('div'); concept.className = 'concept';
+    open.forEach((x) => { if (x.head) concept.append(x.head); x.nodes.forEach((n) => concept.append(n)); });
+    const more = document.createElement('div'); more.className = 'more';
+    rest.forEach((x) => { const d = document.createElement('details'); d.className = 'disclosure'; const sm = document.createElement('summary'); sm.innerHTML = x.head ? x.head.innerHTML : 'Más'; d.append(sm); const body = document.createElement('div'); x.nodes.forEach((n) => body.append(n)); d.append(body); more.append(d); });
+    const goal = root.querySelector('.goal');
+    root.innerHTML = '';
+    if (goal) root.append(goal);
+    root.append(concept);
+    if (tryBox) root.append(tryBox);
+    if (rest.length) { const h = document.createElement('h2'); h.className = 'list-head'; h.textContent = 'Para saber más'; root.append(h, more); }
   }
 
   function inputPanel(L) {
@@ -404,7 +468,7 @@ import { state, save, level, levelRange, rank, recordLesson, resetAll, exportCod
         <div class="big-stars">${starStr(stars)}</div>
         <h2>${L.exam ? (passed ? '¡Examen aprobado!' : 'Todavía no: necesitás 80%') : s >= 0.8 ? '¡Muy bien!' : s >= 0.5 ? 'Bien, a seguir practicando' : 'Repetila con calma'}</h2>
         <p class="score">${Math.round(s * 100)}% · +${xp} XP</p>
-        <div class="row center"><button class="btn primary" id="again">Repetir</button><a class="btn" href="#t-${L.track.id}">Volver a ${L.track.name}</a>${nextIn(L)}</div>
+        <div class="row center">${nextIn(L) || `<a class="btn primary" href="#t-${L.track.id}">Volver a ${L.track.name}</a>`}<button class="btn" id="again">Repetir</button><a class="btn ghost" href="#l-${L.id}">Volver a la lección</a></div>
       </div>`;
       $('#again').onclick = () => runLesson(L, el);
     }
@@ -442,7 +506,7 @@ import { state, save, level, levelRange, rank, recordLesson, resetAll, exportCod
     setTimeout(() => b.classList.remove('playing'), total * 1000);
   }
   const prevNext = (L) => { const ls = L.track.lessons; const k = ls.findIndex((x) => x.id === L.id); return `${ls[k - 1] ? `<a class="btn small" href="#l-${ls[k - 1].id}">← Anterior</a>` : ''}${ls[k + 1] ? `<a class="btn small" href="#l-${ls[k + 1].id}">Siguiente →</a>` : ''}`; };
-  const nextIn = (L) => { const ls = L.track.lessons; const k = ls.findIndex((x) => x.id === L.id); return ls[k + 1] ? `<a class="btn" href="#l-${ls[k + 1].id}">Siguiente lección →</a>` : ''; };
+  const nextIn = (L) => { const ls = L.track.lessons; const k = ls.findIndex((x) => x.id === L.id); return ls[k + 1] ? `<a class="btn primary" href="#l-${ls[k + 1].id}">Siguiente lección →</a>` : ''; };
 
   // ---------- Afinador ----------
   function tunerView() {
@@ -574,14 +638,15 @@ import { state, save, level, levelRange, rank, recordLesson, resetAll, exportCod
     const rh = ms.slice(1).map((x) => x + 12);
     const two = [lh, ...rh];
     return `<h3>Guitarra: formas más comunes</h3><div class="diagrams">${common.map((f) => diag(f, title)).join('') || '<p class="hint-txt">No hay forma abierta común: mirá todas las posiciones.</p>'}</div>
-      <div class="dict-sub"><h3>Todas las posiciones en el mástil (${all.length})</h3>
-        <label class="wx-chk"><input type="checkbox" id="dInv" ${dict.inv ? 'checked' : ''}> Incluir inversiones (bajo distinto de ${name(root)})</label></div>
+      <details class="disclosure" ${dict.inv || dict.allOpen ? 'open' : ''} id="dAll"><summary>Todas las posiciones en el mástil <small>${all.length}</small></summary><div>
+        <label class="wx-chk"><input type="checkbox" id="dInv" ${dict.inv ? 'checked' : ''}> Incluir inversiones (bajo distinto de ${name(root)})</label>
       <p class="hint-txt">De la cejuela hacia el traste 15. Tocá un diagrama para escucharlo.</p>
-      <div class="diagrams all-v">${all.map((v) => diag(v.frets, v.bass !== pc(root) ? title + '/' + nm[v.bass] : title)).join('')}</div>
-      <h3>Piano: inversiones</h3><p class="hint-txt">Mismas notas, otro orden. Sirven para pasar de un acorde a otro moviendo poco la mano.</p>
+      <div class="diagrams all-v">${all.map((v) => diag(v.frets, v.bass !== pc(root) ? title + '/' + nm[v.bass] : title)).join('')}</div></div></details>
+      <details class="disclosure"><summary>Piano: inversiones y dos manos</summary><div>
+      <h3>Inversiones</h3><p class="hint-txt">Mismas notas, otro orden. Sirven para pasar de un acorde a otro moviendo poco la mano.</p>
       <div class="inv-grid">${invs.map((v, k) => `<div class="inv"><div class="inv-h"><b>${invName[k]}</b><button class="btn sm" data-chord="${v.join(',')}">▶</button></div>${kbOf(v, 48)}<small>${v.map((x) => nm[x % 12]).join(' – ')}</small></div>`).join('')}</div>
-      <h3>Piano: con dos manos</h3><p class="hint-txt">Izquierda: la fundamental grave. Derecha: el resto del acorde.</p>
-      <div class="inv"><div class="inv-h"><b>${title}</b><button class="btn sm" data-chord="${two.join(',')}">▶</button></div>${keyboard({ from: 36, octaves: 4, tap: true, marks: Object.fromEntries(two.map((x, i) => [x, { kind: i === 0 ? 'root' : 'tone', label: nm[x % 12] }])) })}</div>`;
+      <h3>Con dos manos</h3><p class="hint-txt">Izquierda: la fundamental grave. Derecha: el resto del acorde.</p>
+      <div class="inv"><div class="inv-h"><b>${title}</b><button class="btn sm" data-chord="${two.join(',')}">▶</button></div>${keyboard({ from: 36, octaves: 4, tap: true, marks: Object.fromEntries(two.map((x, i) => [x, { kind: i === 0 ? 'root' : 'tone', label: nm[x % 12] }])) })}</div></div></details>`;
   }
 
   function dictView() {
@@ -600,21 +665,23 @@ import { state, save, level, levelRange, rank, recordLesson, resetAll, exportCod
     const ev = scaleTab(root, notes.map(pc), { octaves: dict.mode === 'scale' ? 2 : 1 });
     view.innerHTML = `
       <section class="band dict">
+        <h1>Diccionario</h1><p class="lead">Elegí un acorde o una escala: te muestro las formas en la guitarra, el teclado y el mástil completo.</p>
         <div class="seg"><button data-mode="chord" class="${dict.mode === 'chord' ? 'on' : ''}">Acordes</button><button data-mode="scale" class="${dict.mode === 'scale' ? 'on' : ''}">Escalas y modos</button></div>
         <div class="roots">${['C', 'C#', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'].map((r) => `<button data-root="${r}" class="${r === dict.root ? 'on' : ''}">${name(N(r))}</button>`).join('')}</div>
         <div class="types">${Object.entries(types).map(([k, v]) => `<button data-type="${k}" class="${k === dict.type ? 'on' : ''}">${dict.mode === 'chord' ? (v.sym || 'mayor') : v.name}</button>`).join('')}</div>
         <div class="dict-out card">
           <div class="dict-head"><h1>${esc(title)}</h1><button class="btn" id="dPlay">▶ Escuchar</button></div>
           <p class="seq big">${notes.map((n) => name(n)).join(' · ')}</p><p class="formula">Fórmula: ${formula}</p>
-          <h3>Piano</h3>${keyboard({ from: kbFrom, octaves: 2, tap: true, marks })}
           ${dict.mode === 'chord' ? chordExtras(root, notes, title) : `<h3>Tablatura (una posición)</h3>${tab(ev, { labels: ev.map((e) => degLabel(root)(e.m % 12)) })}`}
           <h3>Mástil completo</h3>${fretboard(marksForPcs(notes.map(pc), pc(root), degLabel(root)))}
+          <h3>Piano</h3>${keyboard({ from: kbFrom, octaves: 2, tap: true, marks })}
         </div>
       </section>`;
     bindTaps($('.dict-out', view));
     view.querySelector('.seg').onclick = (e) => { const b = e.target.closest('[data-mode]'); if (b) { dict.mode = b.dataset.mode; dict.type = dict.mode === 'chord' ? 'maj' : 'major'; dictView(); } };
     view.querySelector('.roots').onclick = (e) => { const b = e.target.closest('[data-root]'); if (b) { dict.root = b.dataset.root; dictView(); } };
     view.querySelector('.types').onclick = (e) => { const b = e.target.closest('[data-type]'); if (b) { dict.type = b.dataset.type; dictView(); } };
+    const dAll = $('#dAll'); if (dAll) dAll.ontoggle = () => { dict.allOpen = dAll.open; };
     const dInv = $('#dInv'); if (dInv) dInv.onchange = () => { dict.inv = dInv.checked; dictView(); };
     view.querySelectorAll('[data-strum]').forEach((b) => (b.onclick = () => { b.dataset.strum.split(',').forEach((f, i) => { if (f !== '') playMidi(STD[i] + +f, { when: i * 0.045, dur: 1.8, vol: 0.18 }); }); }));
     view.querySelectorAll('[data-chord]').forEach((b) => (b.onclick = () => playMidi(b.dataset.chord.split(',').map(Number), { dur: 1.8 })));
@@ -625,32 +692,66 @@ import { state, save, level, levelRange, rank, recordLesson, resetAll, exportCod
     };
   }
 
+  // ---------- Muestrario del design system (#sistema) ----------
+  function systemView() {
+    const sw = ['--c-accent', '--c-ink', '--c-mute', '--c-surface', '--c-sunken', '--c-ok', '--c-bad', '--c-warn', '--screen'];
+    view.innerHTML = `
+      <section class="band">
+        <a class="back" href="#progreso">← Progreso</a>
+        <h1>Design system</h1><p class="lead">Todo lo que ves en la app sale de estas piezas (css/ds.css · DESIGN.md).</p>
+        <h2 class="list-head">Colores</h2><div class="ds-sw">${sw.map((c) => `<span style="background:var(${c})">${c.replace('--', '')}</span>`).join('')}</div>
+        <h2 class="list-head">Botón</h2>
+        <div class="row"><button class="btn primary">Primary</button><button class="btn">Secundario</button><button class="btn on">Activo</button><button class="btn" disabled>Deshabilitado</button><button class="btn ghost">Fantasma</button><button class="btn danger">Peligro</button></div>
+        <div class="row"><button class="btn primary sm">Chico</button><button class="btn primary lg">Grande</button><span class="pill">Pill</span></div>
+        <div class="segmented"><button class="on">Básico</button><button>Intermedio</button><button>Avanzado</button></div>
+        <h2 class="list-head">Card y pantalla</h2>
+        <div class="ds-grid">
+          <div class="card"><h3>Card</h3><p>El único estilo de tarjeta.</p><button class="btn">Acción</button></div>
+          <a class="card quick-card" href="#sistema"><b>Quick card</b><span>Tarjeta-enlace</span><i>→</i></a>
+          <div class="screen"><span class="eyebrow">Pantalla</span><h3 style="margin:8px 0 0">Datos vivos</h3></div>
+        </div>
+        <h2 class="list-head">Progreso y etiquetas</h2>
+        <div class="bar"><i style="width:60%"></i></div><br>
+        <div class="seg-bar"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div><br>
+        <div class="row"><span class="tag">Básico</span><span class="tag tag--accent">Siguiente</span>${stars3(2)}</div>
+        <h2 class="list-head">Respuestas y mensajes</h2>
+        <div class="row"><button class="opt">Opción</button><button class="opt right">Correcta</button><button class="opt wrong">Incorrecta</button></div>
+        <div class="fb ok">¡Bien! Feedback positivo.</div><br><div class="fb bad">Casi: feedback de error.</div>
+        <h2 class="list-head">Desplegable</h2>
+        <details class="disclosure"><summary>Contenido secundario <small>3</small></summary><p>Lo que no es indispensable va acá.</p></details>
+      </section>`;
+  }
+
   // ---------- Progreso ----------
   function progressView() {
     const [lo, hi] = levelRange();
     view.innerHTML = `
       <section class="band">
         <h1>Tu progreso</h1>
+        <div class="card"><h3>Rutas</h3>${TRACKS.map((t) => { const p = trackProgress(t); return `<a class="trow" href="#t-${t.id}" style="--tc:${t.color}"><span>${t.name}</span>${segBar(t)}<small>${p.done}/${p.total}</small><i>→</i></a>`; }).join('')}</div>
         <div class="kpis">
           <div class="card kpi"><b>${level()}</b><span>Nivel · ${rank()}</span></div>
-          <div class="card kpi"><b>${state.xp}</b><span>XP (${hi - state.xp} para subir)</span></div>
-          <div class="card kpi"><b>${state.streak.count || 0}</b><span>Días seguidos</span></div>
+          <div class="card kpi"><b>${state.xp}</b><span>XP · ${hi - state.xp} para subir</span></div>
           <div class="card kpi"><b>${Object.values(state.lessons).reduce((a, l) => a + (l.stars || 0), 0)}</b><span>Estrellas</span></div>
+          ${state.streak.count ? `<div class="card kpi"><b>${state.streak.count}</b><span>Días seguidos</span></div>` : ''}
         </div>
-        <div class="card"><h3>Rutas</h3>${TRACKS.map((t) => { const p = trackProgress(t); return `<div class="trow" style="--tc:${t.color}"><span>${t.name}</span><div class="bar"><i style="width:${p.pct}%"></i></div><small>${p.done}/${p.total}</small></div>`; }).join('')}</div>
-        <div class="card"><h3>Últimas prácticas</h3>${state.history.length ? `<ul class="hist">${state.history.slice(0, 12).map((h) => `<li><span>${esc(LESSONS[h.id]?.title || h.id)}</span><b>${h.score}%</b><small>${h.date}</small></li>`).join('')}</ul>` : '<p class="hint-txt">Todavía no practicaste. ¡Arrancá por una lección!</p>'}</div>
+        <div class="card"><h3>Últimas prácticas</h3>${state.history.length ? `<ul class="hist">${state.history.slice(0, 8).map((h) => `<li><span>${esc(LESSONS[h.id]?.title || h.id)}</span><b>${h.score}%</b><small>${h.date}</small></li>`).join('')}</ul>` : `<p class="hint-txt">Todavía no practicaste.</p><a class="btn primary" href="#l-${nextLesson(currentTrack()).id}">Empezar: ${esc(nextLesson(currentTrack()).title)} →</a>`}</div>
+        <details class="disclosure"><summary>Ajustes y datos</summary>
         <div class="card sync" id="sync"><h3>Pasar el progreso entre apps</h3>
           <p class="hint-txt">Safari, la app de la pantalla de inicio y Web MIDI Browser guardan el progreso por separado. Copiá el código en una y pegalo en la otra: se combinan (se queda con lo mejor de cada lección).</p>
-          <div class="row"><button class="btn primary" id="copyCode">1. Copiar mi código</button><span id="copyMsg" class="hint-txt"></span></div>
+          <div class="row"><button class="btn" id="copyCode">1. Copiar mi código</button><span id="copyMsg" class="hint-txt"></span></div>
           <textarea id="codeIn" rows="3" placeholder="2. En la otra app, pegá acá el código (empieza con ML1:)" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea>
           <div class="row"><button class="btn" id="pasteCode">Pegar del portapapeles</button><button class="btn primary" id="importBtn">Importar y combinar</button><span id="impMsg" class="hint-txt"></span></div>
         </div>
         <div class="card settings"><h3>Ajustes</h3>
           <label>Nombres de notas <select id="nota"><option value="us" ${state.settings.notation === 'us' ? 'selected' : ''}>Cifrado americano (C D E)</option><option value="latin" ${state.settings.notation === 'latin' ? 'selected' : ''}>Do Re Mi</option></select></label>
           <div class="row"><button class="btn danger" id="reset">Borrar progreso</button><span id="confirm"></span></div>
-          
+          <p class="hint-txt" id="verLine"></p><a class="btn ghost sm" href="#sistema">Ver design system</a>
         </div>
+        ${setupHelp()}
+        </details>
       </section>`;
+    const f = document.querySelector('footer'); if (f) $('#verLine').innerHTML = f.innerHTML;
     $('#copyCode').onclick = async () => {
       const code = exportCode();
       try { await navigator.clipboard.writeText(code); $('#copyMsg').textContent = 'Copiado. Ahora abrí la otra app › Progreso › pegá el código.'; }

@@ -226,10 +226,13 @@ export function gymView(view, preset = {}) {
   const home = () => {
     const groups = [...new Set(DRILLS.map((d) => d.g))];
     view.innerHTML = `<section class="band gym">
-      <h1>Gimnasio</h1>
+      <h1>Practicar</h1>
       <p class="lead">Ejercicios cortos para practicar sin instrumento: tocás en la pantalla y la app te corrige. Funcionan sin internet.</p>
-      <div class="wx-row gym-lv">Nivel: ${LV.map((l, i) => `<button data-lv="${i}" class="${i === lv ? 'on' : ''}">${l}</button>`).join('')}</div>
-      ${groups.map((g, gi) => `<h2>${g}</h2><div class="gym-grid" data-g="${gi}">${DRILLS.filter((d) => d.g === g).map((d) => { const r = state.gym[d.id + ':' + lv]; return `<a class="gym-card" href="#gimnasio-${d.id}"><i class="gc-ico">${ICO[d.g]}</i><b>${d.name}</b><span>${d.d}</span>${r ? `<small>Mejor: ${Math.round(r.best * 100)}% · ${r.plays} ${r.plays === 1 ? 'vez' : 'veces'}</small>` : '<small>Nuevo</small>'}</a>`; }).join('')}</div>`).join('')}
+      <div class="gym-top">
+        <a class="card quick-card gym-mix" href="#gimnasio-mix"><b>Mezcla rápida</b><span>15 preguntas de todo un poco · 5 minutos</span><i>→</i></a>
+        <div class="field"><span class="eyebrow">Dificultad de los ejercicios</span><div class="segmented gym-lv">${LV.map((l, i) => `<button data-lv="${i}" class="${i === lv ? 'on' : ''}">${l}</button>`).join('')}</div></div>
+      </div>
+      ${groups.filter((g) => g !== 'Mezcla').map((g, gi) => `<details class="disclosure gym-sec" ${gi < 2 ? 'open' : ''}><summary>${g} <small>${DRILLS.filter((d) => d.g === g).length}</small></summary><div class="gym-grid" data-g="${gi}">${DRILLS.filter((d) => d.g === g).map((d) => { const r = state.gym[d.id + ':' + lv]; return `<a class="gym-card" href="#gimnasio-${d.id}"><i class="gc-ico">${ICO[d.g]}</i><b>${d.name}</b><span>${d.d}</span>${r ? `<small>Mejor: ${Math.round(r.best * 100)}%</small><span class="mini-bar"><i style="width:${Math.round(r.best * 100)}%"></i></span>` : ''}</a>`; }).join('')}</div></details>`).join('')}
     </section>`;
     view.querySelectorAll('[data-lv]').forEach((b) => (b.onclick = () => { lv = +b.dataset.lv; state.settings.gymLevel = lv; save(); home(); }));
   };
