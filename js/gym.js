@@ -5,6 +5,7 @@ import { playMidi, audioCtx } from './audio.js';
 import { keyboard, fretboard, esc } from './ui.js';
 import { GEN, LICKS, PROGS } from './exercises.js';
 import { tab, chordDiagram, allVoicings } from './guitar.js';
+import { ALL_LICKS, ARTISTS, playLick } from './licks.js';
 import { state, save, touchStreak, srsUpdate, dueDrills, markDaily } from './store.js';
 import { onInput, held, midiState } from './input.js';
 let unsubInput = null;
@@ -71,6 +72,14 @@ const G = {
     do { s = 1 + Math.floor(Math.random() * 6); f = Math.floor(Math.random() * (max + 1)); m = TUN[s - 1] + f; } while (lv === 0 && [1, 3, 6, 8, 10].includes(m % 12));
     const ans = pcName(m); const pool = lv === 0 ? NAT.map((x) => name(N(x))) : [...new Set(Array.from({ length: 12 }, (_, i) => pcName(i)))];
     return { kind: 'choice', prompt: `¿Qué nota es la marcada? <small>(cuerda ${STR[s]}, traste ${f})</small>`, visual: fretboard([{ s, f, kind: 'root', label: '?' }], { frets: Math.max(max, 12) }), options: shuffle([ans, ...shuffle(pool.filter((x) => x !== ans)).slice(0, 3)]), answer: ans, explain: `Cuerda al aire ${pcName(TUN[s - 1])} + ${f} semitonos = ${ans}.` };
+  },
+  eTrans(lv) {
+    const len = [3, 5, 7][lv];
+    const L = rand(ALL_LICKS.filter((l) => l.notes.length >= len && (lv > 0 || !l.notes.slice(0, len).some((n) => n.to !== n.m))));
+    const ns = L.notes.slice(0, len);
+    return { kind: 'fbseq', byPitch: true, hear: { ...L, notes: ns }, seq: ns.map((n) => [n.s, n.f]), pitches: ns.map((n) => n.to), start: 1, frets: Math.max(15, ...ns.map((n) => n.f)),
+      prompt: `Escuchá la frase (${len} notas, estilo ${ARTISTS[L.artist].name}) y encontrala en el mástil`, sub: L.name,
+      explain: `Era ${ns.map((n) => pcName(n.to)).join(' – ')}${ns.some((n) => n.to !== n.m) ? ' (con bend: la nota a la que llegás cuenta)' : ''}. Es el comienzo del lick «${L.name}» (Practicar › Licks).` };
   },
   fTab(lv) {
     const pairs = (t) => t.every((e) => Array.isArray(e) && typeof e[0] === 'number' && e.length === 2);
@@ -208,6 +217,7 @@ export const DRILLS = [
   { g: 'Oído (con auriculares)', id: 'eChords', name: 'Acordes de oído', d: 'Mayor, menor, 7…' },
   { g: 'Oído (con auriculares)', id: 'eProg', name: 'Progresiones de oído', d: 'I–V–vi–IV, blues, épica…' },
   { g: 'Oído (con auriculares)', id: 'eDegree', name: 'Grados de oído', d: 'Qué nota es dentro de la tonalidad' },
+  { g: 'Oído (con auriculares)', id: 'eTrans', name: 'Sacar frases de oído', d: 'Escuchás un lick y lo encontrás en el mástil' },
   { g: 'Oído (con auriculares)', id: 'eModes', name: 'Modos de oído', d: 'El color de cada modo' },
   { g: 'Mezcla', id: 'mix', name: 'Mezcla para el vuelo', d: 'Un poco de todo, 15 preguntas' },
   { g: 'Mezcla', id: 'repaso', name: 'Repaso del día', d: 'Lo que fallaste, para que no se olvide' },
@@ -241,6 +251,7 @@ export function gymView(view, preset = {}) {
         ${reviewTopics().length ? `<a class="card quick-card gym-mix" href="#gimnasio-repaso"><b>Repaso del día</b><span>${reviewTopics().length} temas que fallaste · 5 minutos</span><i>→</i></a>` : `<a class="card quick-card gym-mix" href="#gimnasio-mix"><b>Mezcla rápida</b><span>15 preguntas de todo un poco · 5 minutos</span><i>→</i></a>`}
         <div class="field"><span class="eyebrow">Dificultad de los ejercicios</span><div class="segmented gym-lv">${LV.map((l, i) => `<button data-lv="${i}" class="${i === lv ? 'on' : ''}">${l}</button>`).join('')}</div></div>
       </div>
+      <div class="quick gym-more"><a class="card quick-card" href="#licks"><b>Licks por artista</b><span>B.B. King, Clapton, Gilmour, Page, Mayer, The Edge · ${Object.keys(state.licks || {}).length}/${ALL_LICKS.length} aprendidos</span><i>→</i></a></div>
       ${groups.filter((g) => g !== 'Mezcla').map((g, gi) => `<details class="disclosure gym-sec" ${gi < 2 ? 'open' : ''}><summary>${g} <small>${DRILLS.filter((d) => d.g === g).length}</small></summary><div class="gym-grid" data-g="${gi}">${DRILLS.filter((d) => d.g === g).map((d) => { const r = state.gym[d.id + ':' + lv]; return `<a class="gym-card" href="#gimnasio-${d.id}"><i class="gc-ico">${ICO[d.g]}</i><b>${d.name}</b><span>${d.d}</span>${r ? `<small>Mejor: ${Math.round(r.best * 100)}%</small><span class="mini-bar"><i style="width:${Math.round(r.best * 100)}%"></i></span>` : ''}</a>`; }).join('')}</div></details>`).join('')}
     </section>`;
     view.querySelectorAll('[data-lv]').forEach((b) => (b.onclick = () => { lv = +b.dataset.lv; state.settings.gymLevel = lv; save(); home(); }));
@@ -367,7 +378,7 @@ export function gymView(view, preset = {}) {
             marks[m] = { kind: 'good', label: q.names[idx] }; chip.textContent = q.names[idx]; chip.classList.add('ok'); idx++;
             draw();
             setTimeout(() => { if (marks[m]?.kind === 'good' && idx < q.seq.length) { delete marks[m]; draw(); } }, 500);
-            if (idx >= q.seq.length) { done = true; const pts = mistakes === 0 ? 1 : mistakes <= 2 ? 0.5 : 0; result(pts, (mistakes ? `${mistakes} error${mistakes > 1 ? 'es' : ''}. ` : '') + q.explain, hearBtn(correctMidis(), true)); }
+            if (idx >= q.seq.length) { done = true; if (tb) tb.innerHTML = tabHtml(); const pts = mistakes === 0 ? 1 : mistakes <= 2 ? 0.5 : 0; result(pts, (mistakes ? `${mistakes} error${mistakes > 1 ? 'es' : ''}. ` : '') + q.explain, hearBtn(correctMidis(), true)); }
           } else {
             mistakes++; marks[m] = { kind: 'bad', label: pcName(m) }; draw();
             chip.classList.add('shake'); setTimeout(() => { chip.classList.remove('shake'); if (marks[m]?.kind === 'bad') { delete marks[m]; draw(); } }, 450);
@@ -422,10 +433,12 @@ export function gymView(view, preset = {}) {
         box.innerHTML = fretboard([...ms, ...extraMarks], { frets: q.frets, tap: true });
       };
       if (q.kind === 'fbseq') q.answer = q.seq;
-      const tools = q.kind === 'fbset' ? '<button class="btn primary" id="check">Comprobar</button><button class="btn" id="clear">Borrar</button><button class="link" id="giveup">No sé</button>' : '<button class="link" id="giveup">No sé</button>';
-      let idx = 0, mistakes = 0;
-      const tabHtml = () => (q.kind === 'fbseq' ? `<div class="gym-tab">${tab(q.seq.map(([s, f]) => ({ s, f })), { active: idx, title: q.sub || '' })}</div>` : '');
-      shell(q, `<div id="tabBox">${tabHtml()}</div><div class="gym-fb" id="fbBox"></div><p class="hint-txt">${q.kind === 'fbset' ? 'Tocá en el mástil para marcar (otra vez para desmarcar).' : q.kind === 'fbseq' ? 'Tocá cada nota de la tablatura en su cuerda y traste.' : 'Tocá en el mástil.'} Cuerda 1 (mi aguda) arriba.</p>`, tools);
+      let lickStop = null; const hearIt = () => { lickStop?.(); lickStop = playLick(q.hear, { speed: 0.8 }); };
+      const tools = q.hear ? '<button class="btn" id="hearAgain">▶ Escuchar otra vez</button><button class="link" id="giveup">No sé</button>' : q.kind === 'fbset' ? '<button class="btn primary" id="check">Comprobar</button><button class="btn" id="clear">Borrar</button><button class="link" id="giveup">No sé</button>' : '<button class="link" id="giveup">No sé</button>';
+      let idx = q.start || 0, mistakes = 0;
+      if (q.start) q.seq.slice(0, q.start).forEach(([a, b], k) => sel.set(keyOf(a, b) + ':' + (k + 1), [a, b, 'good']));
+      const tabHtml = () => (q.kind === 'fbseq' && (!q.hear || done) ? `<div class="gym-tab">${tab(q.seq.map(([s, f]) => ({ s, f })), { active: idx, title: q.sub || '' })}</div>` : '');
+      shell(q, `<div id="tabBox">${tabHtml()}</div><div class="gym-fb" id="fbBox"></div><p class="hint-txt">${q.kind === 'fbset' ? 'Tocá en el mástil para marcar (otra vez para desmarcar).' : q.hear ? 'Tocá las notas en orden (la primera ya está). Vale cualquier lugar del mástil donde suene la misma nota.' : q.kind === 'fbseq' ? 'Tocá cada nota de la tablatura en su cuerda y traste.' : 'Tocá en el mástil.'} Cuerda 1 (mi aguda) arriba.</p>`, tools);
       const fbEl = view.querySelector('#fbBox');
       draw();
       const showAnswer = () => {
@@ -441,10 +454,10 @@ export function gymView(view, preset = {}) {
         if (q.kind === 'fbset') { const k = keyOf(s, f); if (sel.has(k)) sel.delete(k); else sel.set(k, [s, f]); draw(); return; }
         if (q.kind === 'fbseq') {
           const [ws, wf] = q.seq[idx];
-          if (s === ws && f === wf) { idx++; sel.set(keyOf(s, f) + ':' + idx, [s, f, 'good']); }
+          if (q.byPitch ? m === q.pitches[idx] : s === ws && f === wf) { idx++; sel.set(keyOf(s, f) + ':' + idx, [s, f, 'good']); }
           else { mistakes++; const k = 'bad' + mistakes; sel.set(k, [s, f, 'bad']); setTimeout(() => { sel.delete(k); if (!done) draw(); }, 500); }
           draw(); const tb = view.querySelector('#tabBox'); if (tb) tb.innerHTML = tabHtml();
-          if (idx >= q.seq.length) { done = true; const pts = mistakes === 0 ? 1 : mistakes <= 2 ? 0.5 : 0; result(pts, (mistakes ? `${mistakes} error${mistakes > 1 ? 'es' : ''}. ` : '') + q.explain, `<button class="btn" data-hear="${q.seq.map(([a, b]) => TUN[a - 1] + b).join(',')}" data-arp="1">▶ Escuchar la frase</button>`); }
+          if (idx >= q.seq.length) { done = true; if (tb) tb.innerHTML = tabHtml(); const pts = mistakes === 0 ? 1 : mistakes <= 2 ? 0.5 : 0; result(pts, (mistakes ? `${mistakes} error${mistakes > 1 ? 'es' : ''}. ` : '') + q.explain, `<button class="btn" data-hear="${q.seq.map(([a, b]) => TUN[a - 1] + b).join(',')}" data-arp="1">▶ Escuchar la frase</button>`); }
           return;
         }
         done = true; const ok = q.ok(s, f); sel.set(keyOf(s, f), [s, f, ok ? 'good' : 'bad']);
@@ -462,7 +475,8 @@ export function gymView(view, preset = {}) {
         const pts = !extra && !miss ? 1 : extra + miss <= 2 ? 0.5 : 0;
         result(pts, (pts < 1 ? `${hit}/${want.size} bien${extra ? `, ${extra} de más` : ''}${miss ? `, faltaron ${miss}` : ''}. ` : '') + q.explain);
       };
-      $('#giveup').onclick = () => { if (done) return; done = true; showAnswer(); result(0, q.explain); };
+      $('#giveup').onclick = () => { if (done) return; done = true; showAnswer(); const tb = view.querySelector('#tabBox'); if (tb) tb.innerHTML = tabHtml(); result(0, q.explain); };
+      if (q.hear) { $('#hearAgain').onclick = hearIt; setTimeout(() => alive && !done && hearIt(), 300); }
     }
 
     next();

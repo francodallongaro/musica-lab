@@ -364,7 +364,7 @@ select, textarea, input[type=number], input[type=text] { border: 0 !important; b
 .lesson:hover, .lesson.next { background: color-mix(in srgb, var(--c-accent) 7%, transparent); padding-left: var(--sp-4); }
 .lesson:hover::before, .lesson.next::before { width: 4px; }
 .lesson:hover .go { transform: translateX(4px); }
-.lesson.done .num { color: var(--c-accent); }
+.lesson.done .num { color: var(--c-accent); background: none; }
 .lesson.exam .num { color: var(--c-on-accent); background: var(--c-accent); padding: 2px 6px; justify-self: start; border-radius: 4px; }
 @media (max-width: 700px) { .lesson { grid-template-columns: 40px 1fr auto; } .lesson .lv, .lesson .go { display: none; } }
 
@@ -458,3 +458,14 @@ body.focus-run .lesson-page { display: none; }
 .takes li { padding: var(--sp-3) 0; border-bottom: var(--hairline); display: grid; gap: var(--sp-2); }
 .take-row { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; }
 .take-row small { color: var(--c-mute); font: 400 var(--t-xs) var(--f-mono); text-transform: uppercase; letter-spacing: .05em; margin-right: auto; }
+
+/* Licks por artista: lista editorial + card con pantalla, tab y mástil */
+.gym-more { margin-bottom: var(--sp-5); }
+.lk-art { flex-wrap: wrap; margin: var(--sp-4) 0 var(--sp-5); }
+.lk-art small { font: 400 11px var(--f-mono); opacity: .7; margin-left: 4px; }
+.lk-grid { display: grid; grid-template-columns: minmax(240px, 1fr) minmax(0, 2.2fr); gap: var(--sp-5); align-items: start; }
+.lk-list .lesson { grid-template-columns: 32px 1fr auto 20px; padding: var(--sp-3) var(--sp-2); }
+.lk-list .lesson .lt b { font-size: var(--t-md); }
+.lk-card { display: grid; gap: var(--sp-3); }
+.lk-card .screen .q-prompt { margin: var(--sp-2) 0 0; }
+@media (max-width: 900px) { .lk-grid { grid-template-columns: 1fr; } }

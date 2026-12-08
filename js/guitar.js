@@ -70,7 +70,7 @@ export function tab(events, { labels = [], active = -1, title = '' } = {}) {
     const list = Array.isArray(ev) ? ev : [ev];
     if (i === active) g += `<rect x="${x - step / 2 + 2}" y="${top - 10}" width="${step - 4}" height="${gap * 5 + 20}" rx="6" class="tb-active"/>`;
     list.forEach(({ s, f }) => {
-      g += `<rect x="${x - 9}" y="${top + (s - 1) * gap - 7}" width="18" height="14" class="tb-bg"/><text x="${x}" y="${top + (s - 1) * gap + 4.5}" class="tb-num ${i < active ? 'done' : ''}">${f}</text>`;
+      const w = Math.max(18, String(f).length * 7 + 4); g += `<rect x="${x - w / 2}" y="${top + (s - 1) * gap - 7}" width="${w}" height="14" class="tb-bg"/><text x="${x}" y="${top + (s - 1) * gap + 4.5}" class="tb-num ${i < active ? 'done' : ''}">${f}</text>`;
     });
     if (labels[i]) g += `<text x="${x}" y="${H - 6}" class="tb-lbl">${esc(labels[i])}</text>`;
   });

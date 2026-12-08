@@ -10,6 +10,7 @@ import { GEN } from './exercises.js';
 import { TRACKS, LESSONS } from './curriculum.js';
 import { mountWidgets } from './content/widgets.js';
 import { jamView } from './jam.js';
+import { licksView } from './licks.js';
 import { state, save, level, levelRange, rank, recordLesson, resetAll, exportCode, importCode, daily, dueLessons, today } from './store.js';
 
 {
@@ -67,7 +68,7 @@ import { state, save, level, levelRange, rank, recordLesson, resetAll, exportCod
     cleanup.forEach((fn) => fn());
     cleanup = [];
     const h = location.hash.slice(1) || 'inicio';
-    const sec = h === 'inicio' || h.startsWith('t-') || h.startsWith('l-') ? 'aprender' : h.startsWith('gimnasio') ? 'practicar' : h.split('-')[0];
+    const sec = h === 'inicio' || h.startsWith('t-') || h.startsWith('l-') ? 'aprender' : h.startsWith('gimnasio') || h.startsWith('licks') ? 'practicar' : h.split('-')[0];
     document.querySelectorAll('.nav a').forEach((a) => a.classList.toggle('active', a.dataset.sec === sec));
     document.body.className = 'pg-' + sec;
     renderStatus();
@@ -76,6 +77,7 @@ import { state, save, level, levelRange, rank, recordLesson, resetAll, exportCod
     if (h.startsWith('l-')) return lessonView(h.slice(2));
     if (h === 'metronomo') return addCleanup(metroView(view));
     if (h === 'gimnasio' || h.startsWith('gimnasio-')) return addCleanup(gymView(view, { drill: h.split('-')[1] }));
+    if (h === 'licks' || h.startsWith('licks-')) return addCleanup(licksView(view, { artist: h.split('-')[1] }));
     if (h === 'jam' || h.startsWith('jam-')) { const [, style, key] = h.split('-'); return addCleanup(jamView(view, { style, key })); }
     if (h === 'afinador') return tunerView();
     if (h === 'diccionario') return dictView();
