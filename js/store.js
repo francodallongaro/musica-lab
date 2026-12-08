@@ -42,7 +42,7 @@ export function resetAll() { localStorage.removeItem(KEY); location.reload(); }
 
 // ---------- Sincronización por código (copiar / pegar entre apps) ----------
 export function exportCode() {
-  const data = { v: 1, xp: state.xp, lessons: state.lessons, streak: state.streak, history: state.history };
+  const data = { v: 1, xp: state.xp, lessons: state.lessons, streak: state.streak, history: state.history, gym: state.gym || {} };
   return 'ML1:' + btoa(unescape(encodeURIComponent(JSON.stringify(data))));
 }
 export function importCode(code) {
@@ -54,6 +54,8 @@ export function importCode(code) {
     const a = state.lessons[id];
     state.lessons[id] = a ? { best: Math.max(a.best, l.best || 0), stars: Math.max(a.stars || 0, l.stars || 0), plays: Math.max(a.plays || 0, l.plays || 0), last: (a.last || '') > (l.last || '') ? a.last : l.last } : l;
   }
+  state.gym = state.gym || {};
+  for (const [k, g] of Object.entries(d.gym || {})) { const a = state.gym[k]; state.gym[k] = a ? { best: Math.max(a.best, g.best || 0), plays: Math.max(a.plays, g.plays || 0) } : g; }
   if (d.streak && (d.streak.last || '') > (state.streak.last || '')) state.streak = d.streak;
   else if (d.streak && d.streak.last === state.streak.last) state.streak.count = Math.max(state.streak.count, d.streak.count);
   const seen = new Set();

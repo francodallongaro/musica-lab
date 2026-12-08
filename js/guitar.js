@@ -1,5 +1,5 @@
 // Guitarra: tablaturas, formas de acordes y escalas en posición.
-import { pc, name, pcName } from './music.js';
+import { pc, name, pcName, CHORDS, IV } from './music.js';
 import { esc } from './ui.js';
 
 export const STD = [40, 45, 50, 55, 59, 64]; // cuerda 6..1
@@ -104,3 +104,62 @@ export function scaleTab(rootNote, scalePcs, { octaves = 1, rootString = 6 } = {
 
 export const tabLabels = (events) => events.map((e) => pcName(e.m % 12));
 export { name };
+
+// Todas las formas tocables de un acorde en el mástil (afinación estándar).
+// Recorre ventanas de 4 trastes y se queda con las digitaciones realistas.
+export function allVoicings(rootNote, q, { inversions = false, maxFret = 15 } = {}) {
+  const pcs = CHORDS[q].iv.map((k) => (pc(rootNote) + IV[k][1]) % 12);
+  const r = pcs[0];
+  const fifth = CHORDS[q].iv.includes('P5') ? (r + 7) % 12 : null;
+  const tun = STD; // cuerda 6..1
+  const seen = new Set();
+  const out = [];
+  for (let lo = 0; lo <= maxFret - 3; lo++) {
+    const opts = tun.map((t) => {
+      const o = [null];
+      if (pcs.includes(t % 12)) o.push(0);
+      for (let f = Math.max(1, lo); f <= lo + 3; f++) if (pcs.includes((t + f) % 12)) o.push(f);
+      return o;
+    });
+    const rec = (i, cur) => {
+      if (i === 6) return check(cur);
+      for (const f of opts[i]) rec(i + 1, [...cur, f]);
+    };
+    const check = (fr) => {
+      const played = fr.map((f, i) => (f === null ? null : i)).filter((x) => x !== null);
+      if (played.length < (pcs.length >= 4 ? 4 : 3)) return;
+      const first = played[0], last = played[played.length - 1];
+      if (last - first + 1 !== played.length) return; // sin cuerdas apagadas en el medio
+      const notes = played.map((i) => (tun[i] + fr[i]) % 12);
+      const have = new Set(notes);
+      const missing = pcs.filter((p) => !have.has(p));
+      if (missing.length > 1 || (missing.length === 1 && missing[0] !== fifth)) return;
+      if (!inversions && notes[0] !== r) return;
+      const fretted = played.map((i) => fr[i]).filter((f) => f > 0);
+      if (fretted.length) {
+        const mn = Math.min(...fretted), mx = Math.max(...fretted);
+        if (mx - mn > 3) return;
+        const barre = fretted.filter((f) => f === mn).length > 1 ? 1 : 0;
+        const fingers = fretted.length - (barre ? fretted.filter((f) => f === mn).length - 1 : 0);
+        if (fingers > 4) return;
+        if (fr.some((f) => f === 0) && mx > 4) return; // cuerdas al aire con forma muy arriba: incómodo
+      }
+      const key = fr.join(',');
+      if (seen.has(key)) return;
+      seen.add(key);
+      const score = played.length * 3 + (notes[0] === r ? 4 : 0) - (missing.length ? 2 : 0) - fretted.length * 0.3;
+      out.push({ frets: fr, score, low: fretted.length ? Math.min(...fretted) : 0, bass: notes[0], strings: played.length });
+    };
+    rec(0, []);
+  }
+  // Una por zona del mástil (la mejor) + variantes en cuerdas agudas
+  const best = new Map();
+  for (const v of out) {
+    const k = v.low + ':' + (v.strings >= 5 ? 'full' : 'top' + v.frets.findIndex((f) => f !== null)) + ':' + v.bass;
+    if (!best.has(k) || best.get(k).score < v.score) best.set(k, v);
+  }
+  const list = [...best.values()];
+  // Quitar las que son la misma forma con menos cuerdas
+  const sub = (a, b) => a !== b && a.strings < b.strings && a.frets.every((f, i) => f === null || f === b.frets[i]);
+  return list.filter((a) => !list.some((b) => sub(a, b))).sort((a, b) => a.low - b.low || b.strings - a.strings).slice(0, 18);
+}

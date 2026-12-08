@@ -21,7 +21,7 @@ export function fretboard(marks = [], { frets = 15, tuning = TUNINGS.standard.no
   for (let f = 1; f <= frets; f++) if ([3, 5, 7, 9, 12, 15].includes(f)) g += `<text x="${cx(f)}" y="${H - 2}" class="fb-num">${f}</text>`;
   const tun = [...tuning].reverse(); // cuerda 1..6
   for (let s = 1; s <= 6; s++) g += `<text x="${x0 - 40}" y="${sy(s) + 4}" class="fb-open">${pcName(tun[s - 1])}</text>`;
-  if (tap) for (let s = 1; s <= 6; s++) for (let f = 0; f <= frets; f++) g += `<rect class="fb-hit" data-midi="${tun[s - 1] + f}" x="${f === 0 ? x0 - 34 : fx(f - 1)}" y="${sy(s) - gap / 2}" width="${f === 0 ? 34 : fw}" height="${gap}"/>`;
+  if (tap) for (let s = 1; s <= 6; s++) for (let f = 0; f <= frets; f++) g += `<rect class="fb-hit" data-s="${s}" data-f="${f}" data-midi="${tun[s - 1] + f}" x="${f === 0 ? x0 - 34 : fx(f - 1)}" y="${sy(s) - gap / 2}" width="${f === 0 ? 34 : fw}" height="${gap}"/>`;
   marks.forEach((m) => {
     g += `<g class="fb-mark ${m.kind || ''}"><circle cx="${cx(m.f)}" cy="${sy(m.s)}" r="12"/><text x="${cx(m.f)}" y="${sy(m.s) + 4.5}">${esc(m.label ?? '')}</text></g>`;
   });

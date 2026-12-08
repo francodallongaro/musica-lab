@@ -1,9 +1,10 @@
 import { setNotation, pcName, midiName, N, name, SCALES, CHORDS, scaleNotes, chordNotes, chordName, pc, IV, TUNINGS, COMMON_ROOTS, rand } from './music.js';
 import { initOffline } from './offline.js';
+import { gymView } from './gym.js';
 import { mic, playMidi, audioCtx, chordMatch, detectChord } from './audio.js';
 import { onInput, held, initMidi, midiState } from './input.js';
 import { fretboard, marksForPcs, keyboard, bindTaps, gauge, esc } from './ui.js';
-import { tab, scaleTab, tabLabels, chordShapes, chordDiagram } from './guitar.js';
+import { tab, scaleTab, tabLabels, chordShapes, chordDiagram, allVoicings, STD } from './guitar.js';
 import { GEN } from './exercises.js';
 import { TRACKS, LESSONS } from './curriculum.js';
 import { mountWidgets } from './content/widgets.js';
@@ -59,6 +60,7 @@ import { state, save, level, levelRange, rank, recordLesson, resetAll, exportCod
     window.scrollTo(0, 0);
     if (h.startsWith('t-')) return trackView(h.slice(2));
     if (h.startsWith('l-')) return lessonView(h.slice(2));
+    if (h === 'gimnasio' || h.startsWith('gimnasio-')) return addCleanup(gymView(view, { drill: h.split('-')[1] }));
     if (h === 'jam' || h.startsWith('jam-')) { const [, style, key] = h.split('-'); return addCleanup(jamView(view, { style, key })); }
     if (h === 'afinador') return tunerView();
     if (h === 'diccionario') return dictView();
@@ -108,6 +110,7 @@ import { state, save, level, levelRange, rank, recordLesson, resetAll, exportCod
         ${TRACKS.map((t) => `<div class="al-track" style="--tc:${t.color}"><h3>${t.name}</h3><div class="al-list">${t.lessons.map((l, k) => `<a href="#l-${l.id}" class="${state.lessons[l.id]?.stars ? 'done' : ''}"><span>${l.exam ? '★' : k + 1}</span>${esc(l.title)}</a>`).join('')}</div></div>`).join('')}
       </section>
       <section class="band tools">
+        <a class="tool" href="#gimnasio"><b>Gimnasio</b><span>Ejercicios táctiles de piano, mástil, teoría y oído. Sin internet.</span></a>
         <a class="tool" href="#afinador"><b>Afinador</b><span>Cromático + reconocedor de acordes</span></a>
         <a class="tool" href="#diccionario"><b>Diccionario</b><span>Acordes y escalas en piano, mástil y tablatura</span></a>
       </section>
@@ -494,7 +497,32 @@ import { state, save, level, levelRange, rank, recordLesson, resetAll, exportCod
   const unsub = (fn) => addCleanup(fn);
 
   // ---------- Diccionario ----------
-  const dict = { mode: 'chord', root: 'C', type: 'maj' };
+  const dict = { mode: 'chord', root: 'C', type: 'maj', inv: false };
+  function chordExtras(root, notes, title) {
+    const common = chordShapes(root, dict.type);
+    const all = allVoicings(root, dict.type, { inversions: dict.inv });
+    const nm = Object.fromEntries(notes.map((n) => [pc(n), name(n)]));
+    const diag = (f, t) => `<button class="cd-btn" data-strum="${f.map((x) => (x === null ? '' : x)).join(',')}">${chordDiagram(f, t)}</button>`;
+    // Inversiones en piano
+    const base = 48 + ((pc(root) - 0 + 12) % 12);
+    let ms = []; let m = base; notes.forEach((n, k) => { if (k) while (m % 12 !== pc(n)) m++; ms.push(m); });
+    const invs = notes.map((_, k) => { const v = [...ms.slice(k), ...ms.slice(0, k).map((x) => x + 12)]; return v; });
+    const invName = ['Fundamental', '1ª inversión', '2ª inversión', '3ª inversión'];
+    const kbOf = (v, from) => keyboard({ from, octaves: 2, tap: true, marks: Object.fromEntries(v.map((x, i) => [x, { kind: i === 0 ? 'root' : 'tone', label: nm[x % 12] }])) });
+    const lh = 36 + pc(root) + (pc(root) > 7 ? -12 : 0) + 12;
+    const rh = ms.slice(1).map((x) => x + 12);
+    const two = [lh, ...rh];
+    return `<h3>Guitarra: formas más comunes</h3><div class="diagrams">${common.map((f) => diag(f, title)).join('') || '<p class="hint-txt">No hay forma abierta común: mirá todas las posiciones.</p>'}</div>
+      <div class="dict-sub"><h3>Todas las posiciones en el mástil (${all.length})</h3>
+        <label class="wx-chk"><input type="checkbox" id="dInv" ${dict.inv ? 'checked' : ''}> Incluir inversiones (bajo distinto de ${name(root)})</label></div>
+      <p class="hint-txt">De la cejuela hacia el traste 15. Tocá un diagrama para escucharlo.</p>
+      <div class="diagrams all-v">${all.map((v) => diag(v.frets, v.bass !== pc(root) ? title + '/' + nm[v.bass] : title)).join('')}</div>
+      <h3>Piano: inversiones</h3><p class="hint-txt">Mismas notas, otro orden. Sirven para pasar de un acorde a otro moviendo poco la mano.</p>
+      <div class="inv-grid">${invs.map((v, k) => `<div class="inv"><div class="inv-h"><b>${invName[k]}</b><button class="btn sm" data-chord="${v.join(',')}">▶</button></div>${kbOf(v, 48)}<small>${v.map((x) => nm[x % 12]).join(' – ')}</small></div>`).join('')}</div>
+      <h3>Piano: con dos manos</h3><p class="hint-txt">Izquierda: la fundamental grave. Derecha: el resto del acorde.</p>
+      <div class="inv"><div class="inv-h"><b>${title}</b><button class="btn sm" data-chord="${two.join(',')}">▶</button></div>${keyboard({ from: 36, octaves: 4, tap: true, marks: Object.fromEntries(two.map((x, i) => [x, { kind: i === 0 ? 'root' : 'tone', label: nm[x % 12] }])) })}</div>`;
+  }
+
   function dictView() {
     const types = dict.mode === 'chord' ? CHORDS : SCALES;
     if (!types[dict.type]) dict.type = Object.keys(types)[0];
@@ -518,7 +546,7 @@ import { state, save, level, levelRange, rank, recordLesson, resetAll, exportCod
           <div class="dict-head"><h1>${esc(title)}</h1><button class="btn" id="dPlay">▶ Escuchar</button></div>
           <p class="seq big">${notes.map((n) => name(n)).join(' · ')}</p><p class="formula">Fórmula: ${formula}</p>
           <h3>Piano</h3>${keyboard({ from: kbFrom, octaves: 2, tap: true, marks })}
-          ${dict.mode === 'chord' ? `<h3>Guitarra</h3><div class="diagrams">${chordShapes(root, dict.type).map((f) => chordDiagram(f, title)).join('') || '<p class="hint-txt">Mirá las notas en el mástil.</p>'}</div>` : `<h3>Tablatura (una posición)</h3>${tab(ev, { labels: ev.map((e) => degLabel(root)(e.m % 12)) })}`}
+          ${dict.mode === 'chord' ? chordExtras(root, notes, title) : `<h3>Tablatura (una posición)</h3>${tab(ev, { labels: ev.map((e) => degLabel(root)(e.m % 12)) })}`}
           <h3>Mástil completo</h3>${fretboard(marksForPcs(notes.map(pc), pc(root), degLabel(root)))}
         </div>
       </section>`;
@@ -526,6 +554,9 @@ import { state, save, level, levelRange, rank, recordLesson, resetAll, exportCod
     view.querySelector('.seg').onclick = (e) => { const b = e.target.closest('[data-mode]'); if (b) { dict.mode = b.dataset.mode; dict.type = dict.mode === 'chord' ? 'maj' : 'major'; dictView(); } };
     view.querySelector('.roots').onclick = (e) => { const b = e.target.closest('[data-root]'); if (b) { dict.root = b.dataset.root; dictView(); } };
     view.querySelector('.types').onclick = (e) => { const b = e.target.closest('[data-type]'); if (b) { dict.type = b.dataset.type; dictView(); } };
+    const dInv = $('#dInv'); if (dInv) dInv.onchange = () => { dict.inv = dInv.checked; dictView(); };
+    view.querySelectorAll('[data-strum]').forEach((b) => (b.onclick = () => { b.dataset.strum.split(',').forEach((f, i) => { if (f !== '') playMidi(STD[i] + +f, { when: i * 0.045, dur: 1.8, vol: 0.18 }); }); }));
+    view.querySelectorAll('[data-chord]').forEach((b) => (b.onclick = () => playMidi(b.dataset.chord.split(',').map(Number), { dur: 1.8 })));
     $('#dPlay').onclick = () => {
       const ms = Object.keys(marks).map(Number).sort((a, b) => a - b);
       if (dict.mode === 'chord') { ms.forEach((x, k) => playMidi(x, { when: k * 0.12, dur: 2 })); }

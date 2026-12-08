@@ -10,10 +10,10 @@ export function initOffline() {
   const check = async () => {
     if (!('caches' in window)) return;
     const keys = await caches.keys();
-    const key = keys.filter((k) => k.startsWith('musica-lab')).sort().pop();
-    if (!key) return show('preparando el modo sin internet…');
-    const c = await caches.open(key);
-    const ok = (await Promise.all(['index.html', 'js/app.js', 'js/content/composicion.js', 'css/style.css'].map((f) => c.match(f)))).every(Boolean);
+    const ours = keys.filter((k) => k.startsWith('musica-lab'));
+    if (!ours.length) return show('preparando el modo sin internet…');
+    let ok = false;
+    for (const k of ours) { const c = await caches.open(k); if ((await Promise.all(['index.html', 'js/app.js', 'js/gym.js', 'css/style.css'].map((f) => c.match(f)))).every(Boolean)) ok = true; }
     if (!navigator.onLine) show('Sin internet: usando la copia guardada ✓', 'ok');
     else show(ok ? '✓ Lista para usar sin internet' : 'descargando para usar sin internet…', ok ? 'ok' : '');
   };
