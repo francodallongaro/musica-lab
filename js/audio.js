@@ -116,7 +116,10 @@ class Listener {
     this.fan = c.createAnalyser();
     this.fan.fftSize = 8192;
     this.fan.smoothingTimeConstant = 0.6;
-    this.src.connect(this.an);
+    // Filtro pasa-bajos para la detección de altura: menos armónicos y ruido => menos saltos de octava.
+    this.lp = c.createBiquadFilter(); this.lp.type = 'lowpass'; this.lp.frequency.value = 1400; this.lp.Q.value = 0.5;
+    this.hp = c.createBiquadFilter(); this.hp.type = 'highpass'; this.hp.frequency.value = 50; this.hp.Q.value = 0.5;
+    this.src.connect(this.hp).connect(this.lp).connect(this.an);
     this.src.connect(this.fan);
     this.buf = new Float32Array(this.an.fftSize);
     this.spec = new Float32Array(this.fan.frequencyBinCount);
@@ -126,7 +129,7 @@ class Listener {
     const loop = () => {
       if (!this.running) return;
       this.raf = requestAnimationFrame(loop);
-      if (this.frame++ % 2) return; // ~30 análisis por segundo
+      if (!this.fast && this.frame++ % 2) return; // ~30 análisis por segundo (60 en modo afinador)
       this.analyse();
     };
     loop();
@@ -156,6 +159,8 @@ class Listener {
       if (f > 0 && clarity > 0.8) {
         const m = freqToMidi(f, this.a4);
         pitch = { f, midi: m, note: Math.round(m), cents: Math.round((m - Math.round(m)) * 100), clarity, rms };
+      } else if (f > 0) {
+        this.emit({ type: 'raw', f, clarity, rms });
       }
     }
     // Estabilidad: misma nota en 3 análisis seguidos => evento "note"

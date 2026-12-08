@@ -1,6 +1,7 @@
 import { setNotation, pcName, midiName, N, name, SCALES, CHORDS, scaleNotes, chordNotes, chordName, pc, IV, TUNINGS, COMMON_ROOTS, rand } from './music.js';
 import { initOffline } from './offline.js';
 import { gymView } from './gym.js';
+import { metroView, met } from './metronome.js';
 import { mic, playMidi, audioCtx, chordMatch, detectChord } from './audio.js';
 import { onInput, held, initMidi, midiState } from './input.js';
 import { fretboard, marksForPcs, keyboard, bindTaps, gauge, esc } from './ui.js';
@@ -30,8 +31,10 @@ import { state, save, level, levelRange, rank, recordLesson, resetAll, exportCod
     $('#status').innerHTML = `
       <button class="pill ${micOn ? 'on' : ''}" id="micBtn" aria-pressed="${micOn}"><i class="dot"></i>${micOn ? 'Mic activo' : 'Activar mic'}</button>
       <span class="pill ${midiOn ? 'on' : 'off'}" title="${esc(midiState.inputs.join(', '))}"><i class="dot"></i>${midiOn ? 'MIDI ✓' : 'MIDI'}</span>
+      ${met.running ? `<button class="pill on metro-pill" id="metroPill" title="Parar metrónomo"><i class="dot"></i>♩ ${met.cfg.bpm} ■</button>` : ''}
       <button class="theme-btn" id="themeBtn" aria-label="Cambiar modo claro u oscuro">${isDark() ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>' : '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>'}</button>`;
     $('#micBtn').onclick = () => toggleMic();
+    if ($('#metroPill')) $('#metroPill').onclick = () => met.stop();
     $('#themeBtn').onclick = () => { const t = isDark() ? 'light' : 'dark'; document.documentElement.dataset.theme = t; state.settings.theme = t; save(); renderStatus(); };
   }
   async function toggleMic(force) {
@@ -63,6 +66,7 @@ import { state, save, level, levelRange, rank, recordLesson, resetAll, exportCod
     window.scrollTo(0, 0);
     if (h.startsWith('t-')) return trackView(h.slice(2));
     if (h.startsWith('l-')) return lessonView(h.slice(2));
+    if (h === 'metronomo') return addCleanup(metroView(view));
     if (h === 'gimnasio' || h.startsWith('gimnasio-')) return addCleanup(gymView(view, { drill: h.split('-')[1] }));
     if (h === 'jam' || h.startsWith('jam-')) { const [, style, key] = h.split('-'); return addCleanup(jamView(view, { style, key })); }
     if (h === 'afinador') return tunerView();
@@ -438,13 +442,18 @@ import { state, save, level, levelRange, rank, recordLesson, resetAll, exportCod
   // ---------- Afinador ----------
   function tunerView() {
     const tun = TUNINGS[state.settings.tuning] || TUNINGS.standard;
+    let lock = null; // cuerda elegida (midi) o null = automático
     view.innerHTML = `
       <section class="band tuner">
         <div class="tuner-main card">
+          <div class="t-mode seg"><button data-mode="auto" class="on">Automático</button><button data-mode="str">Por cuerda</button></div>
           <div class="t-note"><span id="tNote">–</span><small id="tOct"></small></div>
+          <div class="t-hint" id="tHint">${mic.running ? 'Tocá una cuerda' : 'Activá el micrófono para empezar'}</div>
           ${gauge()}
+          <div class="strobe" id="strobe"><i></i></div>
           <div class="t-read"><span id="tCents">0 ¢</span><span id="tHz">— Hz</span></div>
-          <div class="strings" id="strings">${tun.notes.map((m, k) => `<button data-m="${m}" title="Escuchar">${6 - k}<b>${pcName(m)}</b></button>`).join('')}</div>
+          <div class="strings" id="strings">${tun.notes.map((m, k) => `<button data-m="${m}">${6 - k}<b>${pcName(m)}</b></button>`).join('')}</div>
+          <p class="hint-txt" id="strHint">Tocá una cuerda de la lista para escuchar su nota de referencia.</p>
           <button class="btn primary big" id="tMic">${mic.running ? 'Micrófono activo ✓' : 'Activar micrófono'}</button>
         </div>
         <div class="tuner-side">
@@ -454,6 +463,7 @@ import { state, save, level, levelRange, rank, recordLesson, resetAll, exportCod
             <label>La de referencia <span class="num-in"><button data-d="-1">−</button><b id="a4">${state.settings.a4} Hz</b><button data-d="1">+</button></span></label>
             <label>Sensibilidad <input type="range" id="gate" min="0.002" max="0.04" step="0.001" value="${state.settings.gate}" style="direction:rtl"></label>
             <label>Entrada <select id="dev"><option value="">Predeterminada del iPad</option></select></label>
+            <p class="hint-txt">Con la placa USB conectada, elegila en «Entrada». En un lugar ruidoso, bajá la sensibilidad.</p>
           </div>
         </div>
       </section>`;
@@ -464,29 +474,69 @@ import { state, save, level, levelRange, rank, recordLesson, resetAll, exportCod
     };
     fillDevices();
     dev.onchange = async () => { state.settings.deviceId = dev.value; save(); if (mic.running) await toggleMic(true); };
-    $('#tMic').onclick = async () => { await toggleMic(); $('#tMic').textContent = mic.running ? 'Micrófono activo ✓' : 'Activar micrófono'; fillDevices(); };
+    $('#tMic').onclick = async () => { await toggleMic(); $('#tMic').textContent = mic.running ? 'Micrófono activo ✓' : 'Activar micrófono'; $('#tHint').textContent = mic.running ? 'Tocá una cuerda' : 'Activá el micrófono para empezar'; fillDevices(); };
     $('#tTun').onchange = (e) => { state.settings.tuning = e.target.value; save(); tunerView(); };
     view.querySelectorAll('.num-in button').forEach((b) => (b.onclick = () => { state.settings.a4 += +b.dataset.d; mic.a4 = state.settings.a4; save(); $('#a4').textContent = `${state.settings.a4} Hz`; }));
     $('#gate').oninput = (e) => { state.settings.gate = +e.target.value; mic.gate = state.settings.gate; save(); };
-    $('#strings').onclick = (e) => { const b = e.target.closest('[data-m]'); if (b) playMidi(+b.dataset.m, { dur: 2.2 }); };
-    let smooth = 0, lastSeen = 0;
+    const mode = () => view.querySelector('.t-mode .on').dataset.mode;
+    view.querySelector('.t-mode').onclick = (e) => {
+      const b = e.target.closest('[data-mode]'); if (!b) return;
+      view.querySelectorAll('.t-mode button').forEach((x) => x.classList.toggle('on', x === b));
+      lock = null; view.querySelectorAll('#strings button').forEach((x) => x.classList.remove('lock'));
+      $('#strHint').textContent = b.dataset.mode === 'str' ? 'Elegí la cuerda que vas a afinar: la app te guía aunque esté muy desafinada.' : 'Tocá una cuerda de la lista para escuchar su nota de referencia.';
+    };
+    $('#strings').onclick = (e) => {
+      const b = e.target.closest('[data-m]'); if (!b) return;
+      playMidi(+b.dataset.m, { dur: 2.2 });
+      if (mode() === 'str') { lock = +b.dataset.m; view.querySelectorAll('#strings button').forEach((x) => x.classList.toggle('lock', x === b)); }
+    };
+
+    // --- Lectura estable: mediana + corrección de octava + suavizado + histéresis de nota ---
+    mic.fast = true; addCleanup(() => { mic.fast = false; });
+    const hist = []; let sm = null, shownNote = null, cand = null, candN = 0, lastSeen = 0, inSince = 0, cents = 0;
+    const main = view.querySelector('.tuner-main');
     unsub(mic.on((ev) => {
       if (ev.type !== 'pitch') return;
-      const needle = $('#needle');
-      if (!needle) return;
       const p = ev.pitch;
-      if (!p) { if (performance.now() - lastSeen > 1200) { view.querySelector('.tuner-main').classList.remove('in'); } return; }
-      lastSeen = performance.now();
-      smooth = smooth * 0.6 + p.cents * 0.4;
-      needle.style.transform = `rotate(${(Math.max(-50, Math.min(50, smooth)) / 50) * 60}deg)`;
-      $('#tNote').textContent = pcName(p.note);
-      $('#tOct').textContent = Math.floor(p.note / 12) - 1;
-      $('#tCents').textContent = `${smooth > 0 ? '+' : ''}${Math.round(smooth)} ¢`;
-      $('#tHz').textContent = `${p.f.toFixed(1)} Hz`;
-      view.querySelector('.tuner-main').classList.toggle('in', Math.abs(smooth) < 5);
-      const near = tun.notes.reduce((a, m) => (Math.abs(m - p.midi) < Math.abs(a - p.midi) ? m : a), tun.notes[0]);
-      view.querySelectorAll('#strings button').forEach((b) => b.classList.toggle('cur', +b.dataset.m === near && Math.abs(near - p.midi) < 1.5));
+      const now = performance.now();
+      if (!p) {
+        if (now - lastSeen > 1500) { main.classList.remove('in', 'live'); hist.length = 0; sm = null; $('#tHint').textContent = 'Tocá una cuerda'; }
+        return;
+      }
+      let m = p.midi;
+      if (hist.length) {
+        const med = [...hist].sort((a, b) => a - b)[hist.length >> 1];
+        if (Math.abs(m - 12 - med) < 0.6) m -= 12; else if (Math.abs(m + 12 - med) < 0.6) m += 12; // salto de octava
+        if (Math.abs(m - med) > 1.5 && now - lastSeen < 300) { hist.length = 0; sm = null; } // nota nueva
+      }
+      hist.push(m); if (hist.length > 5) hist.shift();
+      const med = [...hist].sort((a, b) => a - b)[hist.length >> 1];
+      sm = sm == null ? med : sm + (med - sm) * 0.35;
+      lastSeen = now;
+      main.classList.add('live');
+      const n = Math.round(sm);
+      if (n === cand) candN++; else { cand = n; candN = 1; }
+      if (shownNote == null || candN >= 3) shownNote = cand;
+      const target = mode() === 'str' && lock != null ? lock : shownNote;
+      const diff = (sm - target) * 100; cents = diff;
+      const clamped = Math.max(-50, Math.min(50, diff));
+      $('#needle').style.transform = `rotate(${(clamped / 50) * 60}deg)`;
+      $('#tNote').textContent = pcName(target);
+      $('#tOct').textContent = Math.floor(target / 12) - 1;
+      $('#tCents').textContent = `${diff > 0 ? '+' : ''}${Math.abs(diff) >= 100 ? (diff / 100).toFixed(1) + ' st' : Math.round(diff) + ' ¢'}`;
+      $('#tHz').textContent = `${(state.settings.a4 * Math.pow(2, (sm - 69) / 12)).toFixed(1)} Hz`;
+      const ok = Math.abs(diff) < 3;
+      if (ok) { if (!inSince) inSince = now; } else inSince = 0;
+      main.classList.toggle('in', ok && now - inSince > 250);
+      $('#tHint').textContent = ok ? '¡Afinado!' : Math.abs(diff) > 50 ? (diff < 0 ? `Muy grave: subí (tensá) ${Math.abs(diff) >= 100 ? Math.round(-diff / 100) + ' semitono(s)' : ''}` : `Muy aguda: bajá (aflojá) ${diff >= 100 ? Math.round(diff / 100) + ' semitono(s)' : ''}`) : diff < 0 ? '↑ Un poco grave: tensá' : '↓ Un poco aguda: aflojá';
+      const near = tun.notes.reduce((a, x) => (Math.abs(x - sm) < Math.abs(a - sm) ? x : a), tun.notes[0]);
+      view.querySelectorAll('#strings button').forEach((b) => b.classList.toggle('cur', +b.dataset.m === (lock ?? near) && (lock != null || Math.abs(near - sm) < 1.5)));
     }));
+    // Estroboscopio: las rayas se mueven según la desafinación y se frenan al afinar.
+    let pos = 0, raf;
+    const strobe = view.querySelector('#strobe i');
+    const anim = () => { raf = requestAnimationFrame(anim); if (!main.classList.contains('live')) return; pos += Math.max(-6, Math.min(6, cents * 0.12)); strobe.style.backgroundPositionX = `${pos}px`; };
+    anim(); addCleanup(() => cancelAnimationFrame(raf));
     const iv = setInterval(() => {
       if (!mic.running) return;
       const ch = mic.getChroma();
@@ -609,6 +659,7 @@ import { state, save, level, levelRange, rank, recordLesson, resetAll, exportCod
 
   // ---------- Inicio de la app ----------
   renderStatus();
+  met.on(renderStatus);
   initMidi().then(renderStatus);
   route();
   initOffline();
