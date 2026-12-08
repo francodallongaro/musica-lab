@@ -94,7 +94,7 @@ import { state, save, level, levelRange, rank, recordLesson, resetAll, exportCod
         <div class="hero-txt">
           <h1>Tu escuela de música, en el iPad</h1>
           <p class="lead">Teoría, guitarra acústica, eléctrica y piano. Conectá la placa o el teclado y la app te escucha tocar.</p>
-          <div class="stats">
+          <div class="stats screen">
             <div class="lvl"><b>Nivel ${level()}</b><span>${rank()}</span><div class="bar"><i style="width:${pct}%"></i></div><small>${state.xp} XP · faltan ${hi - state.xp} para el nivel ${level() + 1}</small></div>
             <div class="streak"><b>${state.streak.count || 0}</b><span>días seguidos</span></div>
           </div>
@@ -447,11 +447,14 @@ import { state, save, level, levelRange, rank, recordLesson, resetAll, exportCod
       <section class="band tuner">
         <div class="tuner-main card">
           <div class="t-mode seg"><button data-mode="auto" class="on">Automático</button><button data-mode="str">Por cuerda</button></div>
+          <div class="screen t-screen">
           <div class="t-note"><span id="tNote">–</span><small id="tOct"></small></div>
           <div class="t-hint" id="tHint">${mic.running ? 'Tocá una cuerda' : 'Activá el micrófono para empezar'}</div>
           ${gauge()}
           <div class="strobe" id="strobe"><i></i></div>
           <div class="t-read"><span id="tCents">0 ¢</span><span id="tHz">— Hz</span></div>
+          </div>
+          <div class="grille"></div>
           <div class="strings" id="strings">${tun.notes.map((m, k) => `<button data-m="${m}">${6 - k}<b>${pcName(m)}</b></button>`).join('')}</div>
           <p class="hint-txt" id="strHint">Tocá una cuerda de la lista para escuchar su nota de referencia.</p>
           <button class="btn primary big" id="tMic">${mic.running ? 'Micrófono activo ✓' : 'Activar micrófono'}</button>

@@ -73,12 +73,13 @@ export function metroView(view) {
   const render = () => {
     view.innerHTML = `<section class="band metro">
       <div class="card metro-main">
-        <div class="m-lights" id="mLights">${Array.from({ length: met.beats() }, (_, i) => `<i class="${met.strong(i) === 2 ? 'acc' : met.strong(i) ? 'semi' : ''}"></i>`).join('')}</div>
-        <div class="m-bpm"><button class="m-step" data-d="-1">−</button><div><b id="mBpm">${c.bpm}</b><small>BPM · <span id="mName">${tempoName(c.bpm)}</span></small></div><button class="m-step" data-d="1">+</button></div>
+        <div class="screen m-screen"><div class="m-lights" id="mLights">${Array.from({ length: met.beats() }, (_, i) => `<i class="${met.strong(i) === 2 ? 'acc' : met.strong(i) ? 'semi' : ''}"></i>`).join('')}</div>
+        <div class="m-bpm"><div><b id="mBpm">${c.bpm}</b><small>BPM · <span id="mName">${tempoName(c.bpm)}</span></small></div></div><p class="hint-txt center" id="mBar"></p></div>
+        <div class="grille"></div>
+        <div class="row center"><button class="m-step" data-d="-1">−</button><button class="m-step" data-d="1">+</button></div>
         <input type="range" id="mSlider" min="30" max="260" value="${c.bpm}" class="m-slider">
         <div class="row center"><button class="m-step sm" data-d="-5">−5</button><button class="btn primary big m-play" id="mPlay">${met.running ? '■ Parar' : '▶ Empezar'}</button><button class="m-step sm" data-d="5">+5</button></div>
         <div class="row center"><button class="btn" id="mTap">Tap tempo</button></div>
-        <p class="hint-txt center" id="mBar"></p>
       </div>
       <div class="metro-side">
         <div class="card"><h3>Compás</h3><div class="wx-row">${Object.keys(METERS).map((m) => `<button data-meter="${m}" class="${m === c.meter ? 'on' : ''}">${m}</button>`).join('')}</div>

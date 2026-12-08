@@ -1,81 +1,143 @@
 /*
-Rediseño v1.1 (referencias de Franco):
-- Claro: papel crema + azul pizarra, relieve suave (neumórfico), faders con perilla.
-- Oscuro: estudio grafito, tarjetas con volumen, un color vivo por categoría, teclas iluminadas.
-- Teclas y mástil con relieve 3D; la nota activa se enciende.
+Rediseño v1.3 — "instrumento físico" (Teenage Engineering + Nothing):
+- Carcasa de plástico mate con textura, teclas tipo keycap que se hunden, perillas.
+- Pantallas oscuras con scanlines y números en matriz de puntos (Doto).
+- Naranja de exploración como color principal. Modo claro (plástico blanco) y oscuro (grafito).
 */
 :root, :root[data-theme=light] {
-  --bg: #ece6dc; --card: #f5f1ea; --card2: #e4ddd1; --ink: #2a3240; --mute: #6c7480; --line: #d8cfc1;
-  --accent: #5b7391; --glow: #ff8a3d;
-  --c-theory: #7678ab; --c-acoustic: #b98452; --c-guitar: #c0634d; --c-piano: #4b928c; --c-comp: #ad6079;
-  --sh-out: 7px 7px 16px rgba(150, 135, 110, .34), -6px -6px 14px rgba(255, 255, 255, .85);
-  --sh-soft: 4px 4px 10px rgba(150, 135, 110, .28), -3px -3px 8px rgba(255, 255, 255, .8);
-  --sh-in: inset 3px 3px 7px rgba(150, 135, 110, .38), inset -3px -3px 7px rgba(255, 255, 255, .85);
-  --wood: #3b2c22; --radius: 22px;
+  --bg: #e6e4df; --card: #f1efea; --card2: #dddad3; --ink: #1d1e20; --mute: #6b6a66; --line: #c9c5bc;
+  --accent: #ff5a1f; --accent2: #ff8a3d; --glow: #ff7a1f; --tc: var(--accent);
+  --c-theory: #6d6bd6; --c-acoustic: #d98a2b; --c-guitar: #ff5a1f; --c-piano: #12a594; --c-comp: #e64a8b;
+  --face: linear-gradient(180deg, #fbfaf7 0%, #ecebe6 100%);
+  --face-dn: linear-gradient(180deg, #e2e0da 0%, #eeece7 100%);
+  --edge: #b9b5ab; --edge-dk: #a39f95;
+  --key: 0 1px 0 rgba(255, 255, 255, .9) inset, 0 -2px 0 rgba(0, 0, 0, .06) inset, 0 4px 0 var(--edge), 0 6px 12px rgba(60, 50, 30, .22);
+  --key-dn: 0 1px 2px rgba(0, 0, 0, .12) inset, 0 1px 0 var(--edge), 0 2px 4px rgba(60, 50, 30, .15);
+  --panel: 0 1px 0 rgba(255, 255, 255, .95) inset, 0 -1px 0 rgba(0, 0, 0, .05) inset, 0 2px 0 #d2cec5, 0 14px 30px rgba(60, 50, 30, .18), 0 3px 6px rgba(60, 50, 30, .08);
+  --sh-in: inset 0 2px 5px rgba(0, 0, 0, .16), inset 0 -1px 0 rgba(255, 255, 255, .7);
+  --sh-soft: var(--key); --sh-out: var(--panel);
+  --screen: #161616; --screen-ink: #f2f2ee; --screen-mute: #8b8b86;
+  --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --wood: #2e231b; --radius: 20px;
 }
-@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) {
-  --bg: #121317; --card: #1c1e23; --card2: #262930; --ink: #eceef2; --mute: #8c929c; --line: #2b2e35;
-  --accent: #8b9cff; --glow: #ff9a3c;
-  --c-theory: #a48bff; --c-acoustic: #fbbf6a; --c-guitar: #ff7a6b; --c-piano: #4fe0c9; --c-comp: #ff6fb5;
-  --sh-out: 0 1px 0 rgba(255, 255, 255, .05) inset, 0 10px 26px rgba(0, 0, 0, .45);
-  --sh-soft: 0 1px 0 rgba(255, 255, 255, .05) inset, 0 4px 12px rgba(0, 0, 0, .4);
-  --sh-in: inset 0 2px 6px rgba(0, 0, 0, .55), inset 0 -1px 0 rgba(255, 255, 255, .04);
-  --wood: #20170f;
-} }
 :root[data-theme=dark] {
-  --bg: #121317; --card: #1c1e23; --card2: #262930; --ink: #eceef2; --mute: #8c929c; --line: #2b2e35;
-  --accent: #8b9cff; --glow: #ff9a3c;
-  --c-theory: #a48bff; --c-acoustic: #fbbf6a; --c-guitar: #ff7a6b; --c-piano: #4fe0c9; --c-comp: #ff6fb5;
-  --sh-out: 0 1px 0 rgba(255, 255, 255, .05) inset, 0 10px 26px rgba(0, 0, 0, .45);
-  --sh-soft: 0 1px 0 rgba(255, 255, 255, .05) inset, 0 4px 12px rgba(0, 0, 0, .4);
-  --sh-in: inset 0 2px 6px rgba(0, 0, 0, .55), inset 0 -1px 0 rgba(255, 255, 255, .04);
-  --wood: #20170f;
+  --bg: #141415; --card: #202022; --card2: #18181a; --ink: #f0efea; --mute: #8d8c87; --line: #2e2e31;
+  --face: linear-gradient(180deg, #2e2e31 0%, #232325 100%);
+  --face-dn: linear-gradient(180deg, #1d1d1f 0%, #262628 100%);
+  --edge: #0c0c0d; --edge-dk: #000;
+  --key: 0 1px 0 rgba(255, 255, 255, .09) inset, 0 4px 0 #0b0b0c, 0 7px 14px rgba(0, 0, 0, .55);
+  --key-dn: 0 2px 3px rgba(0, 0, 0, .6) inset, 0 1px 0 #0b0b0c;
+  --panel: 0 1px 0 rgba(255, 255, 255, .07) inset, 0 2px 0 #0c0c0d, 0 16px 34px rgba(0, 0, 0, .55);
+  --sh-in: inset 0 2px 6px rgba(0, 0, 0, .7), inset 0 -1px 0 rgba(255, 255, 255, .04);
+  --screen: #0b0b0b; --wood: #1c140e;
+  --c-theory: #9d8cff; --c-acoustic: #ffb057; --c-piano: #35e0c4; --c-comp: #ff6fb5;
 }
-body { background: var(--bg); transition: background .3s, color .3s; }
-.top { background: color-mix(in srgb, var(--bg) 82%, transparent); border-bottom: 0; box-shadow: 0 1px 0 var(--line); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) {
+  --bg: #141415; --card: #202022; --card2: #18181a; --ink: #f0efea; --mute: #8d8c87; --line: #2e2e31;
+  --face: linear-gradient(180deg, #2e2e31 0%, #232325 100%);
+  --face-dn: linear-gradient(180deg, #1d1d1f 0%, #262628 100%);
+  --edge: #0c0c0d; --edge-dk: #000;
+  --key: 0 1px 0 rgba(255, 255, 255, .09) inset, 0 4px 0 #0b0b0c, 0 7px 14px rgba(0, 0, 0, .55);
+  --key-dn: 0 2px 3px rgba(0, 0, 0, .6) inset, 0 1px 0 #0b0b0c;
+  --panel: 0 1px 0 rgba(255, 255, 255, .07) inset, 0 2px 0 #0c0c0d, 0 16px 34px rgba(0, 0, 0, .55);
+  --sh-in: inset 0 2px 6px rgba(0, 0, 0, .7), inset 0 -1px 0 rgba(255, 255, 255, .04);
+  --screen: #0b0b0b; --wood: #1c140e;
+  --c-theory: #9d8cff; --c-acoustic: #ffb057; --c-piano: #35e0c4; --c-comp: #ff6fb5;
+} }
+body { background: var(--noise), var(--bg); transition: background-color .3s, color .3s; }
+h1, h2 { letter-spacing: -.02em; }
+
+/* Barra superior: vidrio esmerilado (Nothing), respetando la isla/estado de iOS */
+.top { padding-top: calc(env(safe-area-inset-top) + 12px); background: color-mix(in srgb, var(--bg) 70%, transparent); backdrop-filter: blur(22px) saturate(1.4); -webkit-backdrop-filter: blur(22px) saturate(1.4); border-bottom: 0; box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 10%, transparent); background-image: radial-gradient(color-mix(in srgb, var(--ink) 10%, transparent) 1px, transparent 1.2px); background-size: 6px 6px; }
+html { scroll-padding-top: calc(env(safe-area-inset-top) + 90px); }
 .logo { color: var(--accent); }
-.nav a { border-radius: 14px; }
-.nav a.active { background: var(--card); color: var(--ink); box-shadow: var(--sh-soft); }
+.logo svg rect { fill: var(--accent); }
+.nav { gap: 6px; padding: 4px; border-radius: 16px; background: color-mix(in srgb, var(--card2) 70%, transparent); box-shadow: var(--sh-in); flex: 0 1 auto; }
+.nav a { border-radius: 12px; font-family: 'Space Mono', monospace; text-transform: uppercase; font-size: 12.5px; letter-spacing: .04em; padding: 9px 12px; }
+.nav a.active { background: var(--face); color: var(--ink); box-shadow: var(--key); }
 .nav a:hover:not(.active) { background: transparent; color: var(--ink); }
+.status { margin-left: auto; }
+@media (max-width: 760px) {
+  .top { flex-wrap: wrap; row-gap: 10px; }
+  .nav { order: 3; flex: 1 1 100%; }
+  .status { margin-left: auto; }
+}
 
-/* Tarjetas con volumen */
-.card, .gym-card, .tool, .track-card, .wx, .box, .inv, .why, .try { border-color: transparent !important; box-shadow: var(--sh-out); }
-.card, .gym-card { background: var(--card); border-radius: var(--radius); }
-.gym-card { border-left: 0; position: relative; overflow: hidden; }
-.gym-card::before { content: ''; position: absolute; left: 16px; bottom: 12px; width: 22px; height: 3px; border-radius: 3px; background: var(--gc, var(--accent)); }
-.gym-card small { color: var(--gc, var(--accent)); padding-bottom: 8px; }
-.gym-card:hover { transform: translateY(-3px); box-shadow: var(--sh-out), 0 0 0 2px color-mix(in srgb, var(--gc, var(--accent)) 45%, transparent); }
-.gym-grid[data-g="0"] { --gc: var(--glow); } .gym-grid[data-g="1"] { --gc: var(--c-guitar); } .gym-grid[data-g="2"] { --gc: var(--c-theory); } .gym-grid[data-g="3"] { --gc: var(--c-piano); } .gym-grid[data-g="4"] { --gc: var(--c-comp); }
-.gym-card .gc-ico { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; background: color-mix(in srgb, var(--gc) 16%, transparent); color: var(--gc); font-size: 17px; margin-bottom: 6px; }
+/* Paneles: plástico con relieve y tornillitos */
+.card, .gym-card, .tool, .track-card, .wx, .box, .inv, .why, .try, .lvl, .streak, .tuner-side .card { border: 0 !important; background: var(--face) !important; box-shadow: var(--panel) !important; border-radius: var(--radius); }
+.card { position: relative; }
+.card::after { content: ''; position: absolute; right: 12px; top: 12px; width: 7px; height: 7px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff8, transparent 60%), var(--edge); box-shadow: 0 1px 0 rgba(255, 255, 255, .6); opacity: .55; pointer-events: none; }
+.gym-card { position: relative; overflow: hidden; }
+.gym-card::before { content: ''; position: absolute; left: 16px; bottom: 12px; width: 24px; height: 4px; border-radius: 3px; background: var(--gc, var(--accent)); box-shadow: 0 0 8px var(--gc, var(--accent)); }
+.gym-card small { color: var(--gc, var(--accent)); padding-bottom: 10px; font-family: 'Space Mono', monospace; text-transform: uppercase; font-size: 11px; letter-spacing: .05em; }
+.gym-card:hover { transform: translateY(-2px); }
+.gym-card:active { transform: translateY(2px); box-shadow: var(--key-dn) !important; }
+.gym-grid[data-g="0"] { --gc: var(--accent); } .gym-grid[data-g="1"] { --gc: var(--c-acoustic); } .gym-grid[data-g="2"] { --gc: var(--c-theory); } .gym-grid[data-g="3"] { --gc: var(--c-piano); } .gym-grid[data-g="4"] { --gc: var(--c-comp); }
+.gym-card .gc-ico { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 40% 30%, #fff6, transparent 60%), var(--card2); box-shadow: var(--sh-in); font-size: 17px; margin-bottom: 8px; }
+h2 { font-family: 'Space Mono', monospace; text-transform: uppercase; letter-spacing: .04em; font-size: clamp(16px, 1.8vw, 19px); }
+.gym h2::before, .band > h2::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-right: 10px; vertical-align: middle; box-shadow: 0 0 8px var(--accent); }
 
-/* Botones y píldoras: relieve suave */
-.btn, .pill, .opt, .wx-row button, .roots button, .types button, .seg button, .gym-lv button, .cq-chord, .seq-slots button { border: 0 !important; background: var(--card); box-shadow: var(--sh-soft); border-radius: 14px; transition: transform .08s, box-shadow .15s, background .2s; }
-.btn:active, .opt:active, .wx-row button:active { box-shadow: var(--sh-in); transform: translateY(1px); }
-.btn.primary { background: var(--accent); color: #fff; box-shadow: var(--sh-soft), inset 0 1px 0 rgba(255, 255, 255, .25); }
-.wx-row button.on, .roots button.on, .types button.on, .seg button.on, .gym-lv button.on { background: var(--accent); color: #fff; box-shadow: var(--sh-in); }
-.pill { box-shadow: var(--sh-soft); }
+/* Teclas físicas (keycaps): se hunden al apretar */
+.btn, .pill, .opt, .wx-row button, .roots button, .types button, .seg button, .gym-lv button, .cq-chord, .seq-slots button, .strings button, .num-in button, .t-mode button, .cd-btn, .playbtn, .m-grid input + * {
+  border: 0 !important; background: var(--face); color: var(--ink); box-shadow: var(--key); border-radius: 12px; transition: transform .07s, box-shadow .07s, background .15s;
+}
+.btn:active, .pill:active, .opt:active, .wx-row button:active, .roots button:active, .types button:active, .seg button:active, .gym-lv button:active, .cq-chord:active, .seq-slots button:active, .strings button:active, .playbtn:active, .cd-btn:active { transform: translateY(3px); box-shadow: var(--key-dn); background: var(--face-dn); }
+.btn { font-weight: 700; }
+.btn.primary, .playbtn { background: linear-gradient(180deg, #ff8a4c 0%, var(--accent) 55%, #f04c10 100%); color: #fff; box-shadow: 0 1px 0 rgba(255, 255, 255, .45) inset, 0 4px 0 #b83a0c, 0 8px 16px rgba(255, 90, 31, .35); text-shadow: 0 1px 0 rgba(0, 0, 0, .15); }
+.btn.primary:active, .playbtn:active { box-shadow: 0 2px 3px rgba(0, 0, 0, .25) inset, 0 1px 0 #b83a0c; background: linear-gradient(180deg, #f04c10, var(--accent)); }
+.wx-row button.on, .roots button.on, .types button.on, .seg button.on, .gym-lv button.on, .t-mode button.on, .strings button.lock { background: var(--face-dn); box-shadow: var(--key-dn); transform: translateY(3px); color: var(--ink); position: relative; }
+.wx-row button.on::after, .roots button.on::after, .types button.on::after, .seg button.on::after, .gym-lv button.on::after, .t-mode button.on::after { content: ''; position: absolute; left: 50%; bottom: 5px; width: 14px; height: 3px; margin-left: -7px; border-radius: 3px; background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+.wx-row button.on, .roots button.on, .types button.on, .seg button.on, .gym-lv button.on, .t-mode button.on { padding-bottom: 12px; }
+.link { font-family: 'Space Mono', monospace; text-transform: uppercase; font-size: 12px; letter-spacing: .05em; }
+.pill { border-radius: 999px; font-family: 'Space Mono', monospace; text-transform: uppercase; font-size: 11.5px; letter-spacing: .04em; }
+.pill .dot { box-shadow: var(--sh-in); }
+.pill.on .dot { background: #3ddc84; box-shadow: 0 0 8px #3ddc84; }
 .bar { background: var(--card2); box-shadow: var(--sh-in); height: 10px; }
-.bar i { background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 60%, var(--glow))); }
+.bar i { background: repeating-linear-gradient(90deg, var(--accent) 0 6px, color-mix(in srgb, var(--accent) 70%, #fff) 6px 8px); box-shadow: 0 0 8px var(--accent); }
 
-/* Opciones de respuesta: un color por opción (como apps de oído) */
-.options { gap: 12px; }
-.opt { min-height: 64px; font-weight: 700; font-size: 17px; background: var(--card2); }
-:root[data-theme=dark] .opt:nth-child(6n+1), .dark .opt:nth-child(6n+1) { color: #ff8a7a; }
-.opt:nth-child(6n+1) { color: color-mix(in srgb, var(--c-guitar) 85%, var(--ink)); }
-.opt:nth-child(6n+2) { color: color-mix(in srgb, var(--c-acoustic) 85%, var(--ink)); }
-.opt:nth-child(6n+3) { color: color-mix(in srgb, var(--c-piano) 85%, var(--ink)); }
-.opt:nth-child(6n+4) { color: color-mix(in srgb, var(--c-theory) 85%, var(--ink)); }
-.opt:nth-child(6n+5) { color: color-mix(in srgb, var(--c-comp) 85%, var(--ink)); }
-.opt:nth-child(6n+6) { color: color-mix(in srgb, var(--accent) 85%, var(--ink)); }
-.opt.right { color: #fff !important; background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 30%, transparent), var(--sh-soft); }
-.opt.wrong { color: #fff !important; background: var(--bad); }
+/* Opciones de respuesta: teclas grandes con LED de color */
+.options { gap: 14px; }
+.opt { min-height: 68px; font-weight: 700; font-size: 17px; position: relative; padding-top: 10px; }
+.opt::before { content: ''; position: absolute; top: 10px; left: 12px; width: 8px; height: 8px; border-radius: 50%; background: var(--oc, var(--accent)); box-shadow: 0 0 6px var(--oc, var(--accent)); }
+.opt:nth-child(6n+1) { --oc: var(--c-guitar); } .opt:nth-child(6n+2) { --oc: var(--c-acoustic); } .opt:nth-child(6n+3) { --oc: var(--c-piano); } .opt:nth-child(6n+4) { --oc: var(--c-theory); } .opt:nth-child(6n+5) { --oc: var(--c-comp); } .opt:nth-child(6n+6) { --oc: #3ddc84; }
+.opt.right { background: linear-gradient(180deg, #6ff0a7, #19b36b) !important; color: #fff !important; box-shadow: 0 4px 0 #0e7f49, 0 0 20px rgba(25, 179, 107, .5) !important; }
+.opt.wrong { background: linear-gradient(180deg, #ff9b9e, #e5484d) !important; color: #fff !important; box-shadow: 0 4px 0 #a3262a !important; }
 
-/* Faders: tracks hundidos con perilla en relieve */
-input[type=range] { -webkit-appearance: none; appearance: none; height: 12px; border-radius: 99px; background: var(--card2); box-shadow: var(--sh-in); accent-color: var(--accent); }
-input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fffdf8, #e2dacb 70%); box-shadow: 0 3px 8px rgba(0, 0, 0, .3), inset 0 -2px 3px rgba(0, 0, 0, .12); border: 0; }
-input[type=range]::-moz-range-thumb { width: 28px; height: 28px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fffdf8, #e2dacb 70%); box-shadow: 0 3px 8px rgba(0, 0, 0, .3); border: 0; }
+/* Pantallas tipo dispositivo: oscuras, scanlines, números en matriz de puntos */
+.screen { background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .025) 0 1px, transparent 1px 3px), radial-gradient(120% 90% at 50% 0%, #262626, var(--screen)); color: var(--screen-ink); border-radius: 16px; padding: 16px 18px; box-shadow: inset 0 2px 10px rgba(0, 0, 0, .8), inset 0 0 0 1px rgba(255, 255, 255, .05), 0 1px 0 rgba(255, 255, 255, .7); --mute: var(--screen-mute); --ink: var(--screen-ink); }
+.screen .hint-txt, .screen small { color: var(--screen-mute); }
+.dot-num, .m-bpm b, .t-note > span, .streak b, .big-score { font-family: Doto, 'Space Mono', monospace !important; font-weight: 800; letter-spacing: .02em; }
+.screen .bar { background: rgba(255, 255, 255, .08); box-shadow: none; }
+.screen .link { color: var(--screen-mute); }
+.q-screen { margin-bottom: 16px; }
+.q-screen .q-prompt { color: var(--screen-ink); margin: 12px 0 4px; font-family: Sora, sans-serif; text-transform: none; letter-spacing: 0; }
+.q-screen .q-prompt b { color: var(--accent2); }
+.q-screen .q-prompt::before { display: none; }
+.gym-hud span { background: rgba(255, 255, 255, .06); box-shadow: none; color: var(--screen-ink); font-family: 'Space Mono', monospace; font-size: 12px; text-transform: uppercase; padding: 5px 10px; border-radius: 8px; }
+.gym-hud .dots i { background: rgba(255, 255, 255, .12); }
+.stats.screen { padding: 14px; gap: 10px; }
+.stats.screen .lvl, .stats.screen .streak { background: transparent !important; box-shadow: none !important; }
+.stats.screen .streak b { color: var(--accent2); font-size: 42px; }
+.stats.screen .lvl b { color: var(--screen-ink); }
+.grille { height: 14px; margin: 14px 0 4px; border-radius: 8px; background-image: radial-gradient(color-mix(in srgb, var(--ink) 30%, transparent) 1.2px, transparent 1.6px); background-size: 7px 7px; opacity: .6; }
+
+/* Faders: ranura hundida + perilla de plástico */
+input[type=range] { -webkit-appearance: none; appearance: none; height: 10px; border-radius: 99px; background: var(--card2); box-shadow: var(--sh-in); accent-color: var(--accent); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; border-radius: 50%; background: radial-gradient(circle at 50% 50%, var(--accent) 0 3px, transparent 3.5px), radial-gradient(circle at 35% 30%, #ffffff, #dcd8cf 72%); box-shadow: 0 3px 0 #a9a498, 0 6px 10px rgba(0, 0, 0, .3); border: 0; }
+input[type=range]::-moz-range-thumb { width: 30px; height: 30px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #dcd8cf 72%); box-shadow: 0 3px 0 #a9a498; border: 0; }
 input[type=checkbox] { accent-color: var(--accent); width: 20px; height: 20px; }
+select { border: 0; border-radius: 10px; background: var(--face); box-shadow: var(--key); padding: 8px 10px; }
 
+/* Selector de tema: botón redondo con platillo cóncavo (como los de la referencia) */
+.theme-btn { width: 42px; height: 42px; border-radius: 50%; border: 0; cursor: pointer; display: grid; place-items: center; color: var(--ink); background: radial-gradient(circle at 50% 45%, var(--face-dn, #ddd) 0 45%, transparent 47%), var(--face); box-shadow: var(--key); }
+.theme-btn svg { width: 18px; height: 18px; }
+.theme-btn:active { box-shadow: var(--key-dn); transform: translateY(3px); }
+.m-step { background: radial-gradient(circle at 50% 42%, rgba(0, 0, 0, .06) 0 50%, transparent 52%), var(--face); box-shadow: var(--key); color: var(--ink); }
+.m-step:active { box-shadow: var(--key-dn); transform: translateY(3px); }
+.fb.ok, .fb.bad, .fb.mid { border-radius: 14px; box-shadow: var(--sh-in); }
+.tab-wrap { background: var(--card2); box-shadow: var(--sh-in); border-radius: 14px; }
+.diagrams.all-v .cd-btn { padding: 6px; }
+.keyboard .kw.sel, .keyboard .kb.sel { --tc: var(--accent); }
 /* Teclado 3D */
 .keyboard { border: 10px solid #1d1f24; border-bottom-width: 14px; border-radius: 18px; background: #1d1f24; box-shadow: var(--sh-out), inset 0 2px 0 rgba(255, 255, 255, .06); }
 .keyboard::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 6px; z-index: 3; background: linear-gradient(rgba(0, 0, 0, .55), transparent); pointer-events: none; border-radius: 2px; }
@@ -106,25 +168,6 @@ input[type=checkbox] { accent-color: var(--accent); width: 20px; height: 20px; }
 .fb-mark.good circle { fill: var(--ok); filter: drop-shadow(0 0 7px rgba(25, 179, 107, .9)); }
 .fb-mark.bad circle { fill: var(--bad); filter: drop-shadow(0 0 7px rgba(229, 72, 77, .9)); }
 .fb-wrap { border-radius: 16px; }
-
-/* Tablatura y diagramas */
-.tab-wrap, .gym-tab .tab-wrap { background: var(--card2); box-shadow: var(--sh-in); border-radius: 16px; }
-.cd-btn { box-shadow: none; }
-.cd-btn:hover { box-shadow: var(--sh-soft); background: var(--card); }
-
-/* Gimnasio: barra de puntaje estilo app */
-.gym .q-top { gap: 10px; }
-.gym-hud { display: flex; gap: 8px; align-items: center; }
-.gym-hud span { padding: 6px 12px; border-radius: 12px; background: var(--card2); box-shadow: var(--sh-in); font-weight: 700; font-size: 14px; white-space: nowrap; }
-.gym-hud .dots i { display: inline-block; width: 14px; height: 4px; border-radius: 3px; margin-left: 3px; background: var(--line); vertical-align: middle; }
-.gym-hud .dots i.on { background: var(--ok); box-shadow: 0 0 6px var(--ok); }
-.fb.ok, .fb.bad, .fb.mid { border-radius: 16px; box-shadow: var(--sh-in); }
-
-/* Selector de tema */
-.theme-btn { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--card); box-shadow: var(--sh-soft); cursor: pointer; display: grid; place-items: center; color: var(--ink); }
-.theme-btn svg { width: 20px; height: 20px; }
-.theme-btn:active { box-shadow: var(--sh-in); }
-
 /* Afinador */
 .t-mode { display: inline-flex; gap: 6px; margin-bottom: 8px; }
 .t-mode button { padding: 8px 14px; }
@@ -162,3 +205,17 @@ input[type=checkbox] { accent-color: var(--accent); width: 20px; height: 20px; }
 .m-grid input { width: 64px; padding: 6px 8px; border-radius: 10px; border: 0; background: var(--card2); box-shadow: var(--sh-in); text-align: center; }
 .center { text-align: center; }
 @media (max-width: 860px) { .metro { grid-template-columns: 1fr; } }
+
+.t-screen { margin: 8px 0 6px; }
+.t-screen .g-arc { stroke: rgba(255, 255, 255, .12); }
+.t-screen .g-tick { stroke: rgba(255, 255, 255, .35); }
+.t-screen .g-hub { fill: #fff; }
+.t-screen .t-read { color: var(--screen-ink); font-family: 'Space Mono', monospace; }
+.t-screen .strobe { background: rgba(255, 255, 255, .05); box-shadow: none; }
+.t-screen .t-hint { color: var(--screen-mute); font-family: 'Space Mono', monospace; font-size: 15px; text-transform: uppercase; letter-spacing: .04em; }
+.tuner-main.in .t-screen .t-hint { color: #3ddc84; }
+.m-screen { padding: 22px 18px 10px; }
+.m-screen .m-lights i { background: rgba(255, 255, 255, .07); box-shadow: inset 0 1px 3px rgba(0, 0, 0, .8); }
+.m-screen .m-bpm b { color: var(--screen-ink); }
+.tuner-main.in { background: var(--face) !important; }
+.settings input[type=range], .wx-lbl input[type=range] { height: 10px !important; padding: 0 !important; border: 0 !important; min-height: 0 !important; }

@@ -266,8 +266,8 @@ export function gymView(view, preset = {}) {
       view.querySelectorAll('[data-hear]').forEach((b) => (b.onclick = () => { const ms = b.dataset.hear.split(',').map(Number); b.dataset.arp ? ms.forEach((m, k) => playMidi(m, { when: k * 0.38, dur: 0.6 })) : playMidi(ms, { dur: 1.6 }); }));
     };
     const shell = (q, body, tools = '') => {
-      view.innerHTML = `<section class="band gym"><div class="card q">${header()}
-        <h2 class="q-prompt">${q.prompt}</h2>${body}
+      view.innerHTML = `<section class="band gym"><div class="card q"><div class="screen q-screen">${header()}
+        <h2 class="q-prompt">${q.prompt}</h2></div>${body}
         <div class="row gym-tools">${tools}${q.hint ? '<button class="btn" id="hintBtn">Ayuda</button>' : ''}</div>
         <div id="hint" class="hint-txt" hidden>${q.hint || ''}</div>
         <div class="feedback" id="fb" aria-live="polite"></div></div></section>`;
